@@ -3,7 +3,15 @@
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export type SalesStage = "not_started" | "approaching" | "appointment_set" | "negotiating" | "won" | "lost";
+export type SalesStage =
+  | "not_started"
+  | "approaching"
+  | "appointment_set"
+  | "appointment_ng"
+  | "negotiating"
+  | "won"
+  | "lost"
+  | "excluded";
 
 export async function updateLeadStage(gymId: string, stage: SalesStage) {
   const supabase = createAdminClient();
@@ -17,6 +25,7 @@ export async function updateLeadStage(gymId: string, stage: SalesStage) {
 export type LostReason = "price" | "timing" | "competitor" | "no_effect" | "other";
 
 export type LeadFields = {
+  stage?: SalesStage;
   is_rep?: string | null;
   fs_rep?: string | null;
   approach_count?: number;

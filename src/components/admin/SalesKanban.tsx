@@ -8,9 +8,10 @@ import {
   updateLeadActivity,
   deleteLeadActivity,
   type LostReason,
+  type SalesStage,
 } from "@/lib/actions/sales";
 
-export type SalesStage = "not_started" | "approaching" | "appointment_set" | "negotiating" | "won" | "lost";
+export type { SalesStage };
 
 export type LeadCard = {
   gymId: string;
@@ -40,7 +41,9 @@ const STAGE_COLUMNS: { stage: SalesStage; label: string; color: string; bg: stri
   { stage: "appointment_set", label: "アポ獲得", color: "#7C3AED", bg: "#F3E8FF" },
   { stage: "negotiating", label: "商談中", color: "#92400E", bg: "#FEF3C7" },
   { stage: "won", label: "成約", color: "#15803D", bg: "#DCFCE7" },
+  { stage: "appointment_ng", label: "アポNG", color: "#9F1239", bg: "#FFE4E6" },
   { stage: "lost", label: "見送り", color: "#B91C1C", bg: "#FEE2E2" },
+  { stage: "excluded", label: "対象外", color: "var(--color-gray-500)", bg: "var(--color-gray-200)" },
 ];
 
 const LOST_REASON_LABEL: Record<LostReason, string> = {
@@ -291,6 +294,7 @@ function DetailPanel({
 }) {
   const [isPending, startTransition] = useTransition();
   const [form, setForm] = useState({
+    stage: card.stage,
     is_rep: card.isRep ?? "",
     fs_rep: card.fsRep ?? "",
     approach_result: card.approachResult ?? "",
@@ -305,6 +309,7 @@ function DetailPanel({
   function save() {
     startTransition(async () => {
       await updateLeadFields(card.gymId, {
+        stage: form.stage,
         is_rep: form.is_rep || null,
         fs_rep: form.fs_rep || null,
         approach_result: form.approach_result || null,
@@ -337,6 +342,18 @@ function DetailPanel({
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "0.875rem" }}>
+          <div>
+            <label className="form-label">ステージ</label>
+            <select
+              className="form-input"
+              value={form.stage}
+              onChange={(e) => setForm({ ...form, stage: e.target.value as SalesStage })}
+            >
+              {STAGE_COLUMNS.map((col) => (
+                <option key={col.stage} value={col.stage}>{col.label}</option>
+              ))}
+            </select>
+          </div>
           <div>
             <label className="form-label">IS担当者</label>
             <select className="form-input" value={form.is_rep} onChange={(e) => setForm({ ...form, is_rep: e.target.value })}>
@@ -455,9 +472,11 @@ const EMPTY_COLUMNS: Record<SalesStage, LeadCard[]> = {
   not_started: [],
   approaching: [],
   appointment_set: [],
+  appointment_ng: [],
   negotiating: [],
   won: [],
   lost: [],
+  excluded: [],
 };
 
 export function SalesKanban({

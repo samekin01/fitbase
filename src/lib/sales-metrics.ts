@@ -8,6 +8,7 @@ export type SalesMetrics = {
 
   notStartedCount: number;
   approachingCount: number;
+  apptNgCount: number;
 
   apptCount: number;
   apptRate: number | null;
@@ -52,6 +53,7 @@ export async function fetchSalesMetrics(): Promise<SalesMetrics> {
   const untouchedCount = Math.max((totalPublished ?? 0) - (leads as any[]).length, 0);
   const notStartedCount = untouchedCount + (stageCounts.not_started ?? 0);
   const approachingCount = stageCounts.approaching ?? 0;
+  const apptNgCount = stageCounts.appointment_ng ?? 0;
   const apptOnlyCount = stageCounts.appointment_set ?? 0;
   const negoOnlyCount = stageCounts.negotiating ?? 0;
   const wonCount = stageCounts.won ?? 0;
@@ -72,7 +74,8 @@ export async function fetchSalesMetrics(): Promise<SalesMetrics> {
   const contractTotal = amounts.reduce((sum: number, n: number) => sum + n, 0);
   const contractAvg = contractCount > 0 ? contractTotal / contractCount : null;
 
-  const apptDenominator = notStartedCount + approachingCount;
+  // アポNGもアポ獲得を目指して動いた結果なので母数に含める。対象外は営業対象から除くため含めない。
+  const apptDenominator = notStartedCount + approachingCount + apptNgCount;
 
   return {
     actionLeadCount,
@@ -80,6 +83,7 @@ export async function fetchSalesMetrics(): Promise<SalesMetrics> {
     avgActions,
     notStartedCount,
     approachingCount,
+    apptNgCount,
     apptCount,
     apptRate: apptDenominator > 0 ? apptCount / apptDenominator : null,
     negoCount,

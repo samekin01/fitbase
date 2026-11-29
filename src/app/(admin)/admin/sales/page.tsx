@@ -150,9 +150,11 @@ export default async function SalesPage({
     not_started: [],
     approaching: [],
     appointment_set: [],
+    appointment_ng: [],
     negotiating: [],
     won: [],
     lost: [],
+    excluded: [],
   };
   for (const lead of filteredLeads) {
     byStage[lead.stage as SalesStage]?.push(toCard(lead));
@@ -241,7 +243,7 @@ export default async function SalesPage({
         <MetricTile
           label="アポ獲得率"
           value={pct(metrics.apptRate)}
-          detail={`${metrics.apptCount}件 / ${metrics.notStartedCount + metrics.approachingCount}件（未着手+アプローチ中）`}
+          detail={`${metrics.apptCount}件 / ${metrics.notStartedCount + metrics.approachingCount + metrics.apptNgCount}件（未着手+アプローチ中+アポNG）`}
           icon={<ClipboardListIcon size={16} />}
           color="#7C3AED"
           bg="#F3E8FF"
