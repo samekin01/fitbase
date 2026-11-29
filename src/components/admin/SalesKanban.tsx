@@ -18,6 +18,7 @@ export type LeadCard = {
   prefectureName: string | null;
   cityName: string | null;
   phone: string | null;
+  mapsUrl: string;
   stage: SalesStage;
   isRep: string | null;
   fsRep: string | null;
@@ -55,6 +56,40 @@ function isOverdue(dateStr: string | null): boolean {
   return new Date(dateStr) < new Date(new Date().toDateString());
 }
 
+// 電話番号とGoogleマップへのリンク。カード本体のクリック（詳細パネル）やドラッグを発火させないよう伝播を止める。
+function ContactRow({ card }: { card: LeadCard }) {
+  const stop = (e: React.SyntheticEvent) => e.stopPropagation();
+  return (
+    <div
+      style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", marginBottom: "0.375rem" }}
+    >
+      {card.phone ? (
+        <a
+          href={`tel:${card.phone.replace(/[^\d+]/g, "")}`}
+          onClick={stop}
+          draggable={false}
+          style={{ fontSize: "0.8125rem", fontWeight: 600, color: "var(--color-gray-900)", textDecoration: "none", whiteSpace: "nowrap" }}
+        >
+          TEL {card.phone}
+        </a>
+      ) : (
+        <span style={{ fontSize: "0.75rem", color: "var(--color-gray-400)" }}>電話番号未登録</span>
+      )}
+      <a
+        href={card.mapsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={stop}
+        draggable={false}
+        className="btn btn-secondary btn-sm"
+        style={{ fontSize: "0.6875rem", padding: "0.125rem 0.5rem", whiteSpace: "nowrap", flexShrink: 0 }}
+      >
+        Googleマップ
+      </a>
+    </div>
+  );
+}
+
 function LeadCardView({ card, onClick }: { card: LeadCard; onClick: () => void }) {
   return (
     <div
@@ -78,6 +113,7 @@ function LeadCardView({ card, onClick }: { card: LeadCard; onClick: () => void }
         {card.prefectureName}
         {card.cityName ? ` ${card.cityName}` : ""}
       </p>
+      <ContactRow card={card} />
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.25rem" }}>
         {card.isRep && (
           <span className="tag-pill" style={{ fontSize: "0.6875rem" }}>IS: {card.isRep}</span>
@@ -293,10 +329,12 @@ function DetailPanel({
         style={{ width: "440px", maxWidth: "90vw", height: "100%", backgroundColor: "var(--color-white)", padding: "1.5rem", overflowY: "auto" }}
       >
         <h2 style={{ fontSize: "1.0625rem", fontWeight: 700, marginBottom: "0.25rem" }}>{card.name}</h2>
-        <p style={{ fontSize: "0.8125rem", color: "var(--color-gray-500)", marginBottom: "1.25rem" }}>
+        <p style={{ fontSize: "0.8125rem", color: "var(--color-gray-500)", marginBottom: "0.5rem" }}>
           {card.prefectureName}{card.cityName ? ` ${card.cityName}` : ""}
-          {card.phone ? ` ・ ${card.phone}` : ""}
         </p>
+        <div style={{ marginBottom: "1.25rem" }}>
+          <ContactRow card={card} />
+        </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "0.875rem" }}>
           <div>

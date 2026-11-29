@@ -9,6 +9,22 @@ export const metadata = { title: "営業リスト | FitBase CMS" };
 
 const PAGE_SIZE = 60;
 
+// Googleマップのリンク。Places連携で取得済みのURLを優先し、無ければplace_id→ジム名+住所の順で検索URLを組み立てる。
+function buildMapsUrl(gym: {
+  name: string;
+  address?: string | null;
+  google_maps_url?: string | null;
+  google_place_id?: string | null;
+  prefectures?: { name: string } | null;
+  cities?: { name: string } | null;
+}): string {
+  if (gym.google_maps_url) return gym.google_maps_url;
+  const area = gym.address ?? [gym.prefectures?.name, gym.cities?.name].filter(Boolean).join("");
+  const params = new URLSearchParams({ api: "1", query: [gym.name, area].filter(Boolean).join(" ") });
+  if (gym.google_place_id) params.set("query_place_id", gym.google_place_id);
+  return `https://www.google.com/maps/search/?${params}`;
+}
+
 function pct(n: number | null): string {
   return n === null ? "—" : `${(n * 100).toFixed(1)}%`;
 }
@@ -80,7 +96,7 @@ export default async function SalesPage({
     (supabase as any)
       .from("sales_leads")
       .select(
-        "gym_id, stage, is_rep, fs_rep, approach_count, approach_result, negotiation_notes, memo, follow_up_date, next_action, lost_reason, contract_amount, updated_at, gyms(id, name, slug, phone, prefecture_id, prefectures(name), cities(name))"
+        "gym_id, stage, is_rep, fs_rep, approach_count, approach_result, negotiation_notes, memo, follow_up_date, next_action, lost_reason, contract_amount, updated_at, gyms(id, name, slug, phone, address, google_maps_url, google_place_id, prefecture_id, prefectures(name), cities(name))"
       )
       .range(from, to)
   );
@@ -115,6 +131,7 @@ export default async function SalesPage({
       prefectureName: lead.gyms.prefectures?.name ?? null,
       cityName: lead.gyms.cities?.name ?? null,
       phone: lead.gyms.phone,
+      mapsUrl: buildMapsUrl(lead.gyms),
       stage: lead.stage,
       isRep: lead.is_rep,
       fsRep: lead.fs_rep,
@@ -150,7 +167,7 @@ export default async function SalesPage({
 
     let query = supabase
       .from("gyms")
-      .select("id, name, phone, prefecture_id, prefectures(name), cities(name)", { count: "exact" })
+      .select("id, name, phone, address, google_maps_url, google_place_id, prefecture_id, prefectures(name), cities(name)", { count: "exact" })
       .eq("status", "published")
       .order("name")
       .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
@@ -167,6 +184,7 @@ export default async function SalesPage({
         prefectureName: gym.prefectures?.name ?? null,
         cityName: gym.cities?.name ?? null,
         phone: gym.phone,
+        mapsUrl: buildMapsUrl(gym),
         stage: "not_started",
         isRep: null,
         fsRep: null,
