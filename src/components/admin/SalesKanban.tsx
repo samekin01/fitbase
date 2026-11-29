@@ -266,12 +266,6 @@ function ActivityLog({ gymId }: { gymId: string }) {
           placeholder="例: 電話で担当者に説明、後日検討との回答"
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              submit();
-            }
-          }}
         />
         <button type="button" className="btn btn-secondary btn-sm" onClick={submit} disabled={isPending}>
           追加
