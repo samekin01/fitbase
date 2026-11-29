@@ -37,13 +37,13 @@ type Activity = { id: string; activity_date: string; content: string };
 
 const STAGE_COLUMNS: { stage: SalesStage; label: string; color: string; bg: string }[] = [
   { stage: "not_started", label: "未着手", color: "var(--color-gray-600)", bg: "var(--color-gray-100)" },
+  { stage: "excluded", label: "対象外", color: "var(--color-gray-500)", bg: "var(--color-gray-200)" },
   { stage: "approaching", label: "アプローチ中", color: "#1D4ED8", bg: "#DBEAFE" },
   { stage: "appointment_set", label: "アポ獲得", color: "#7C3AED", bg: "#F3E8FF" },
   { stage: "negotiating", label: "商談中", color: "#92400E", bg: "#FEF3C7" },
   { stage: "won", label: "成約", color: "#15803D", bg: "#DCFCE7" },
   { stage: "appointment_ng", label: "アポNG", color: "#9F1239", bg: "#FFE4E6" },
   { stage: "lost", label: "見送り", color: "#B91C1C", bg: "#FEE2E2" },
-  { stage: "excluded", label: "対象外", color: "var(--color-gray-500)", bg: "var(--color-gray-200)" },
 ];
 
 const LOST_REASON_LABEL: Record<LostReason, string> = {
