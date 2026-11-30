@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fetchAllRows } from "@/lib/supabase/paginate";
 
 export const revalidate = 3600;
 
@@ -7,8 +8,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://fitbase.jp";
   const supabase = createAdminClient();
 
-  const [{ data: gyms }, { data: prefs }, { data: cities }, { data: articles }, { data: features }, { data: rankings }] = await Promise.all([
-    supabase.from("gyms").select("slug, updated_at").eq("status", "published"),
+  // gyms は1,000件を超えるため、PostgREST の1レスポンス上限（1,000件）を超えて全件取得する
+  const [gyms, { data: prefs }, { data: cities }, { data: articles }, { data: features }, { data: rankings }] = await Promise.all([
+    fetchAllRows<{ slug: string; updated_at: string | null }>((from, to) =>
+      supabase.from("gyms").select("slug, updated_at").eq("status", "published").order("id").range(from, to),
+    ),
     supabase.from("prefectures").select("slug, updated_at"),
     supabase.from("cities").select("slug, updated_at, prefectures(slug)"),
     supabase.from("articles").select("slug, updated_at").eq("status", "published"),
