@@ -226,6 +226,11 @@ export function AreaSummary({ areaName, stats, searchQuery }: Props) {
                 ))}
               </tbody>
             </table>
+            <p style={{ fontSize: "0.8125rem", margin: "0.5rem 0 0" }}>
+              <Link href="/price/" style={{ color: "#1558D6" }}>
+                東海4県・県別・市別の料金相場を見る
+              </Link>
+            </p>
           </div>
         )}
 

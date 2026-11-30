@@ -51,3 +51,32 @@
   font-weight: 600;
   color: var(--color-gray-700);
 }
+
+/* 数字の表（料金相場レポートなど） */
+.body table.data th {
+  width: auto;
+  white-space: nowrap;
+}
+.body .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.body .sub {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--color-gray-500);
+}
+.body .bar {
+  display: inline-block;
+  height: 0.625rem;
+  background: var(--color-gray-400, #9CA3AF);
+  vertical-align: middle;
+}
+.body .summary {
+  border: 1px solid var(--color-gray-200);
+  background: var(--color-gray-50, #F9FAFB);
+  padding: 0.875rem 1rem;
+  margin: 0 0 1rem;
+}

@@ -15,6 +15,7 @@ const FOOTER_COLS = [
   {
     title: "特集・コンテンツ",
     links: [
+      { label: "東海4県の料金相場", href: "/price/" },
       { label: "特集一覧", href: "/features/" },
       { label: "ランキング", href: "/rankings/" },
       { label: "コラム・記事", href: "/articles/" },

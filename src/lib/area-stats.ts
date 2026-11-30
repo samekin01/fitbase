@@ -52,6 +52,9 @@ export type AreaStats = {
   prices: PriceStats;
 };
 
+/** 料金相場の計算に使う列 */
+export type PriceRow = Pick<Row, PriceKey | "gym_type" | "price_status">;
+
 type Row = {
   address: string | null;
   monthly_fee_min: number | null;
@@ -79,7 +82,7 @@ function quantile(sorted: number[], p: number): number {
   return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
 }
 
-function priceStats(rows: Row[]): PriceStats {
+export function priceStats(rows: PriceRow[]): PriceStats {
   const base = rows.filter((r) => r.price_status === "extracted" && r.gym_type === "personal");
   const items: PriceStat[] = [];
   for (const item of PRICE_ITEMS) {
@@ -175,3 +178,107 @@ export function areaMetaDescription(areaName: string, s: AreaStats, cmsDescripti
   const text = [statsDescription(areaName, s), cmsDescription ?? ""].join("").trim();
   return text.length > 160 ? `${text.slice(0, 159)}…` : text;
 }
+
+// ---------------------------------------------------------------
+// 東海4県の料金相場レポート（/price/）
+// ---------------------------------------------------------------
+export const GYM_TYPES: { key: string; label: string }[] = [
+  { key: "personal", label: "パーソナルジム" },
+  { key: "self", label: "セルフジム" },
+  { key: "studio", label: "スタジオ（ピラティス・ヨガ等）" },
+  { key: "fitness_club", label: "総合フィットネス" },
+];
+
+export const MONTHLY_BINS: { label: string; min: number; max: number | null }[] = [
+  { label: "1万円未満", min: 0, max: 10000 },
+  { label: "1万円〜1万5千円未満", min: 10000, max: 15000 },
+  { label: "1万5千円〜2万円未満", min: 15000, max: 20000 },
+  { label: "2万円〜3万円未満", min: 20000, max: 30000 },
+  { label: "3万円〜4万円未満", min: 30000, max: 40000 },
+  { label: "4万円以上", min: 40000, max: null },
+];
+
+type ReportRow = PriceRow & {
+  price_checked_at: string | null;
+  prefectures: { name: string; slug: string; sort_order: number | null } | null;
+  cities: { name: string; slug: string } | null;
+};
+
+export type AreaPriceRow = { name: string; href: string; prices: PriceStats };
+
+export type PriceReport = {
+  overall: PriceStats;
+  /** 料金を確認できたジムの総数（種類を問わない） */
+  checkedGyms: number;
+  prefectures: AreaPriceRow[];
+  /** 月額の相場を出せる市区町村（件数の多い順） */
+  cities: AreaPriceRow[];
+  monthlyBins: { label: string; count: number; pct: number }[];
+  byType: { key: string; label: string; prices: PriceStats }[];
+  checkedAt: string | null;
+};
+
+export const getPriceReport = cache(async (): Promise<PriceReport> => {
+  const supabase = createAdminClient();
+  const rows = await fetchAllRows<ReportRow>((from, to) =>
+    supabase
+      .from("gyms")
+      .select(
+        "monthly_fee_min, total_price_min, price_per_session_min, trial_fee, gym_type, price_status, price_checked_at, prefectures(name, slug, sort_order), cities(name, slug)",
+      )
+      .eq("status", "published")
+      .order("id")
+      .range(from, to) as any,
+  );
+
+  let checkedAt: string | null = null;
+  for (const r of rows) if (r.price_checked_at && (!checkedAt || r.price_checked_at > checkedAt)) checkedAt = r.price_checked_at;
+
+  const group = <K extends string>(key: (r: ReportRow) => K | null) => {
+    const m = new Map<K, ReportRow[]>();
+    for (const r of rows) {
+      const k = key(r);
+      if (k == null) continue;
+      m.set(k, [...(m.get(k) ?? []), r]);
+    }
+    return m;
+  };
+
+  const prefMap = group((r) => r.prefectures?.slug ?? null);
+  const prefectures = [...prefMap.values()]
+    .sort((a, b) => (a[0].prefectures?.sort_order ?? 0) - (b[0].prefectures?.sort_order ?? 0))
+    .map((rs) => ({ name: rs[0].prefectures!.name, href: `/${rs[0].prefectures!.slug}/`, prices: priceStats(rs) }));
+
+  const cityMap = group((r) => (r.cities && r.prefectures ? `${r.prefectures.slug}/${r.cities.slug}` : null));
+  const cities = [...cityMap.entries()]
+    .map(([path, rs]) => ({ name: rs[0].cities!.name, href: `/${path}/`, prices: priceStats(rs) }))
+    .filter((c) => c.prices.items.some((x) => x.key === "monthly_fee_min"))
+    .sort(
+      (a, b) =>
+        (b.prices.items.find((x) => x.key === "monthly_fee_min")?.n ?? 0) - (a.prices.items.find((x) => x.key === "monthly_fee_min")?.n ?? 0),
+    );
+
+  const monthly = rows
+    .filter((r) => r.price_status === "extracted" && r.gym_type === "personal" && r.monthly_fee_min != null)
+    .map((r) => r.monthly_fee_min!);
+  const monthlyBins = MONTHLY_BINS.map((b) => {
+    const count = monthly.filter((v) => v >= b.min && (b.max == null || v < b.max)).length;
+    return { label: b.label, count, pct: monthly.length ? Math.round((count / monthly.length) * 100) : 0 };
+  });
+
+  // 種類別は gym_type を差し替えて同じ計算に通す（priceStats はパーソナルだけを数えるため）
+  const byType = GYM_TYPES.map((t) => ({
+    ...t,
+    prices: priceStats(rows.filter((r) => r.gym_type === t.key).map((r) => ({ ...r, gym_type: "personal" }))),
+  })).filter((t) => t.prices.items.length > 0);
+
+  return {
+    overall: priceStats(rows),
+    checkedGyms: rows.filter((r) => r.price_status === "extracted" || r.price_status === "needs_review").length,
+    prefectures,
+    cities,
+    monthlyBins,
+    byType,
+    checkedAt,
+  };
+});
