@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchAllRows } from "@/lib/supabase/paginate";
+import { wardOf, wardsOf } from "@/lib/wards";
 
 // エリア（都道府県・市区町村）ページに載せる集計値。
 // AI や検索エンジンに引用されやすい「数字入りの一次情報」を掲載データから作る。
@@ -119,34 +120,37 @@ function summarize(rows: Row[]): Omit<AreaStats, "breakdown" | "breakdownLabel">
   };
 }
 
-/** 住所から「名古屋市中村区」の「中村区」部分を取り出す（政令市の区別集計用） */
-function wardOf(address: string | null, cityName: string): string | null {
-  if (!address) return null;
-  const i = address.indexOf(cityName);
-  if (i < 0) return null;
-  const m = address.slice(i + cityName.length).match(/^([^\s\d０-９]{1,4}?区)/);
-  return m ? m[1] : null;
-}
-
 function sortRows(map: Map<string, AreaBreakdownRow>): AreaBreakdownRow[] {
   return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ja"));
 }
 
-export const getCityStats = cache(async (cityId: string, cityName: string): Promise<AreaStats> => {
+const fetchCityRows = cache(async (cityId: string): Promise<Row[]> => {
   const supabase = createAdminClient();
-  const rows = await fetchAllRows<Row>((from, to) =>
+  return fetchAllRows<Row>((from, to) =>
     supabase.from("gyms").select(SELECT).eq("status", "published").eq("city_id", cityId).order("id").range(from, to) as any,
   );
+});
+
+/** 市区町村の集計。区のある市は区別の件数も返す（区別ページがある市はリンク付き） */
+export const getCityStats = cache(async (cityId: string, cityName: string, prefSlug = "", citySlug = ""): Promise<AreaStats> => {
+  const rows = await fetchCityRows(cityId);
+  const pages = new Map(wardsOf(citySlug).map((w) => [w.name, `/${prefSlug}/${citySlug}/${w.slug}/`]));
   const wards = new Map<string, AreaBreakdownRow>();
   for (const r of rows) {
     const w = wardOf(r.address, cityName);
     if (!w) continue;
-    const row = wards.get(w) ?? { name: w, count: 0 };
+    const row = wards.get(w) ?? { name: w, count: 0, href: pages.get(w) };
     row.count++;
     wards.set(w, row);
   }
   const hasWards = wards.size >= 2;
   return { ...summarize(rows), breakdown: hasWards ? sortRows(wards) : [], breakdownLabel: hasWards ? "区" : null };
+});
+
+/** 区（政令市の行政区）の集計。住所から区を判定する */
+export const getWardStats = cache(async (cityId: string, cityName: string, wardName: string): Promise<AreaStats> => {
+  const rows = (await fetchCityRows(cityId)).filter((r) => wardOf(r.address, cityName) === wardName);
+  return { ...summarize(rows), breakdown: [], breakdownLabel: null };
 });
 
 export const getPrefectureStats = cache(async (prefectureId: string, prefSlug: string): Promise<AreaStats> => {

@@ -627,15 +627,24 @@ export default async function TopPage() {
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-                gap: "1px",
-                backgroundColor: "#E5E7EB",
+                backgroundColor: "#FFFFFF",
                 border: "1px solid #E5E7EB",
                 borderRadius: "6px",
                 overflow: "hidden",
               }}
             >
               {priceReport.overall.items.map((x) => (
-                <div key={x.key} style={{ backgroundColor: "#FFFFFF", padding: "1rem 1.125rem" }}>
+                <div
+                  key={x.key}
+                  style={{
+                    backgroundColor: "#FFFFFF",
+                    padding: "1rem 1.125rem",
+                    borderRight: "1px solid #E5E7EB",
+                    borderBottom: "1px solid #E5E7EB",
+                    marginRight: "-1px",
+                    marginBottom: "-1px",
+                  }}
+                >
                   <p style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "0.5rem", margin: "0 0 0.25rem" }}>
                     <span style={{ fontSize: "0.8125rem", fontWeight: 700, color: "#374151" }}>{x.label}</span>
                     <span style={{ fontSize: "0.6875rem", color: "#6B7280", flexShrink: 0 }}>中央値</span>

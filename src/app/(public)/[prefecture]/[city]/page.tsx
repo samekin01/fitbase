@@ -9,6 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { GymListItem } from "@/components/gym/GymListItem";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { GYM_LIST_SELECT, toGymSummary } from "@/lib/gym-query";
+import { wardsOf } from "@/lib/wards";
 
 export const revalidate = 3600;
 
@@ -37,7 +38,7 @@ export async function generateMetadata({
     .single();
   if (!city || (city.prefectures as any)?.slug !== prefSlug) return {};
   const title = withoutSiteName(city.seo_title) ?? `${city.name}のパーソナルジム一覧`;
-  const description = areaMetaDescription(city.name, await getCityStats(city.id, city.name), city.meta_description);
+  const description = areaMetaDescription(city.name, await getCityStats(city.id, city.name, prefSlug, citySlug), city.meta_description);
   return {
     title,
     description,
@@ -108,8 +109,12 @@ export default async function CityPage({
   ]);
 
   const totalCount = count ?? 0;
-  const stats = await getCityStats(city.id, city.name);
+  const stats = await getCityStats(city.id, city.name, prefSlug, citySlug);
   const searchQuery = `pref=${prefSlug}&city=${citySlug}`;
+  const wardCounts = new Map(stats.breakdown.map((r) => [r.name, r.count]));
+  const wardLinks = wardsOf(citySlug)
+    .map((w) => ({ ...w, count: wardCounts.get(w.name) ?? 0 }))
+    .filter((w) => w.count > 0);
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://fitbase.jp";
   const breadcrumbLd = {
@@ -197,6 +202,47 @@ export default async function CityPage({
           </p>
         )}
       </div>
+
+      {/* 区から探す（区別ページがある市） */}
+      {wardLinks.length > 0 && (
+        <nav aria-label={`${city.name}の区から探す`} style={{ marginBottom: "1.25rem" }}>
+          <h2 style={{ fontSize: "0.9375rem", fontWeight: 700, color: "var(--color-gray-900)", margin: "0 0 0.5rem" }}>
+            区から探す
+          </h2>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))",
+              backgroundColor: "var(--color-white)",
+              border: "1px solid var(--color-gray-200)",
+              borderRadius: "var(--radius-md)",
+              overflow: "hidden",
+            }}
+          >
+            {wardLinks.map((w) => (
+              <Link
+                key={w.slug}
+                href={`/${prefSlug}/${citySlug}/${w.slug}/`}
+                style={{
+                  display: "block",
+                  backgroundColor: "var(--color-white)",
+                  padding: "0.5625rem 0.875rem",
+                  borderRight: "1px solid var(--color-gray-200)",
+                  borderBottom: "1px solid var(--color-gray-200)",
+                  marginRight: "-1px",
+                  marginBottom: "-1px",
+                  fontSize: "0.875rem",
+                  color: "#1558D6",
+                  textDecoration: "none",
+                }}
+              >
+                {w.name}
+                <span style={{ fontSize: "0.75rem", color: "var(--color-gray-500)", marginLeft: "0.25rem" }}>({w.count})</span>
+              </Link>
+            ))}
+          </div>
+        </nav>
+      )}
 
       {/* ジムリスト */}
       {gyms && gyms.length > 0 ? (

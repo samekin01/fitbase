@@ -7,6 +7,7 @@ import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { GYM_LIST_SELECT, toGymSummary } from "@/lib/gym-query";
 import { GymMap } from "@/components/map/GymMap";
 import type { GymPin } from "@/components/map/GymMap";
+import { findWard, wardAddressFilter, wardsOf } from "@/lib/wards";
 
 export const metadata: Metadata = {
   title: "ジム検索",
@@ -82,6 +83,9 @@ export default async function SearchPage({
     cities = data ?? [];
   }
   const selectedCity = cities.find((c: any) => c.slug === citySlug) ?? null;
+  const cityWards = selectedCity ? wardsOf(selectedCity.slug) : [];
+  const selectedWard = selectedCity ? findWard(selectedCity.slug, raw.ward ?? "") : null;
+  const wardSlug = selectedWard?.slug ?? "";
   const selectedTag = tags?.find((t: any) => t.slug === tagSlug) ?? null;
 
   let tagGymIds: string[] | null = null;
@@ -97,6 +101,7 @@ export default async function SearchPage({
     if (raw.q) q = q.ilike("name", `%${raw.q.trim()}%`);
     if (selectedPref) q = q.eq("prefecture_id", selectedPref.id);
     if (selectedCity) q = q.eq("city_id", selectedCity.id);
+    if (selectedCity && selectedWard) q = q.or(wardAddressFilter(selectedCity.name, selectedWard.name));
     if (tagGymIds !== null) {
       q = tagGymIds.length === 0
         ? q.eq("id", "00000000-0000-0000-0000-000000000000")
@@ -143,6 +148,7 @@ export default async function SearchPage({
   if (q) baseParams.set("q", q);
   if (prefSlug) baseParams.set("pref", prefSlug);
   if (citySlug) baseParams.set("city", citySlug);
+  if (wardSlug) baseParams.set("ward", wardSlug);
   if (tagSlug) baseParams.set("tag", tagSlug);
   if (sort !== "newest") baseParams.set("sort", sort);
   if (maxPrice) baseParams.set("maxprice", maxPrice);
@@ -151,7 +157,7 @@ export default async function SearchPage({
   }
 
   const headingParts: string[] = [];
-  if (selectedCity) headingParts.push(selectedCity.name);
+  if (selectedCity) headingParts.push(`${selectedCity.name}${selectedWard?.name ?? ""}`);
   else if (selectedPref) headingParts.push(selectedPref.name);
   if (selectedTag) headingParts.push(selectedTag.name);
   if (q) headingParts.push(`「${q}」`);
@@ -204,6 +210,7 @@ export default async function SearchPage({
             <form method="get" action="/search/">
               {prefSlug && <input type="hidden" name="pref" value={prefSlug} />}
               {citySlug && <input type="hidden" name="city" value={citySlug} />}
+              {wardSlug && <input type="hidden" name="ward" value={wardSlug} />}
               {tagSlug && <input type="hidden" name="tag" value={tagSlug} />}
               {sort !== "newest" && <input type="hidden" name="sort" value={sort} />}
               {maxPrice && <input type="hidden" name="maxprice" value={maxPrice} />}
@@ -229,12 +236,12 @@ export default async function SearchPage({
           {/* 都道府県 */}
           <div className="filter-section">
             <p className="filter-section__title">都道府県</p>
-            {filterLink("すべて", !prefSlug, buildUrl(baseParams, { pref: null, city: null }))}
+            {filterLink("すべて", !prefSlug, buildUrl(baseParams, { pref: null, city: null, ward: null }))}
             {prefectures?.map((pref: any) =>
               filterLink(
                 pref.name,
                 prefSlug === pref.slug,
-                buildUrl(baseParams, { pref: pref.slug, city: null })
+                buildUrl(baseParams, { pref: pref.slug, city: null, ward: null })
               )
             )}
           </div>
@@ -243,14 +250,23 @@ export default async function SearchPage({
           {cities.length > 0 && (
             <div className="filter-section">
               <p className="filter-section__title">市区町村</p>
-              {filterLink("すべて", !citySlug, buildUrl(baseParams, { city: null }))}
+              {filterLink("すべて", !citySlug, buildUrl(baseParams, { city: null, ward: null }))}
               {cities.map((city: any) =>
                 filterLink(
                   city.name,
                   citySlug === city.slug,
-                  buildUrl(baseParams, { city: city.slug })
+                  buildUrl(baseParams, { city: city.slug, ward: null })
                 )
               )}
+            </div>
+          )}
+
+          {/* 区（政令市） */}
+          {cityWards.length > 0 && (
+            <div className="filter-section">
+              <p className="filter-section__title">区</p>
+              {filterLink("すべて", !wardSlug, buildUrl(baseParams, { ward: null }))}
+              {cityWards.map((w) => filterLink(w.name, wardSlug === w.slug, buildUrl(baseParams, { ward: w.slug })))}
             </div>
           )}
 
@@ -357,6 +373,7 @@ export default async function SearchPage({
                   {q && <input type="hidden" name="q" value={q} />}
                   {prefSlug && <input type="hidden" name="pref" value={prefSlug} />}
                   {citySlug && <input type="hidden" name="city" value={citySlug} />}
+                  {wardSlug && <input type="hidden" name="ward" value={wardSlug} />}
                   {tagSlug && <input type="hidden" name="tag" value={tagSlug} />}
                   {maxPrice && <input type="hidden" name="maxprice" value={maxPrice} />}
                   {Array.from(activeFeatures).map((f) => (

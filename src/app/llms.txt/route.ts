@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { wardsOf } from "@/lib/wards";
 
 // AI アシスタント向けのサイト概要（llms.txt 形式: https://llmstxt.org/ ）。
 // 主要ページへの道しるべとして、エリアごとの掲載件数とともに出力する。
@@ -45,6 +46,7 @@ export async function GET() {
       const n = (c as any).gyms?.[0]?.count ?? 0;
       if (n === 0) continue;
       lines.push(`  - [${c.name}のパーソナルジム一覧](${SITE_URL}/${p.slug}/${c.slug}/): ${n}件`);
+      for (const w of wardsOf(c.slug)) lines.push(`    - [${c.name}${w.name}のパーソナルジム一覧](${SITE_URL}/${p.slug}/${c.slug}/${w.slug}/)`);
     }
   }
 

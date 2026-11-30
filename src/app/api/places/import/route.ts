@@ -37,7 +37,10 @@ export async function POST(req: NextRequest) {
 
   function resolveCityId(address: string): string | null {
     if (!cities?.length) return null;
-    const match = cities.find((c: any) => address.includes(c.name));
+    // 長い市名から順に照合する（「北名古屋市」の住所が「名古屋市」に一致しないように）
+    const match = [...cities]
+      .sort((a: any, b: any) => b.name.length - a.name.length)
+      .find((c: any) => address.includes(c.name));
     return match?.id ?? null;
   }
 

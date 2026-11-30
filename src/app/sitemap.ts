@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchAllRows } from "@/lib/supabase/paginate";
+import { wardsOf } from "@/lib/wards";
 
 export const revalidate = 3600;
 
@@ -43,6 +44,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }));
 
+  // 政令市の区別ページ（/aichi/nagoya/naka/ など）
+  const wardEntries: MetadataRoute.Sitemap = (cities ?? [])
+    .filter((c: any) => (c.prefectures as any)?.slug)
+    .flatMap((c: any) =>
+      wardsOf(c.slug).map((w) => ({
+        url: `${siteUrl}/${(c.prefectures as any).slug}/${c.slug}/${w.slug}/`,
+        lastModified: c.updated_at ? new Date(c.updated_at) : new Date(),
+        changeFrequency: "weekly" as const,
+        priority: 0.6,
+      })),
+    );
+
   const articleEntries: MetadataRoute.Sitemap = (articles ?? []).map((a: any) => ({
     url: `${siteUrl}/articles/${a.slug}/`,
     lastModified: a.updated_at ? new Date(a.updated_at) : new Date(),
@@ -76,6 +89,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/terms/`, changeFrequency: "yearly", priority: 0.1 },
     ...prefEntries,
     ...cityEntries,
+    ...wardEntries,
     ...gymEntries,
     ...articleEntries,
     ...featureEntries,
