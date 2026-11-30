@@ -18,7 +18,7 @@ export function FeatureThumbnailGenerator({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/admin/feature-thumbnail", {
+      const res = await fetch("/api/admin/feature-thumbnail/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ featureId }),

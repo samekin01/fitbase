@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { withoutSiteName } from "@/lib/seo";
+import { WEBSITE_ID, formatJaDate, isoDate } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { GymListItem } from "@/components/gym/GymListItem";
@@ -34,7 +36,7 @@ export async function generateMetadata({
     .eq("status", "published")
     .single();
   if (!gym) return {};
-  const title = gym.seo_title ?? `${gym.name} | パーソナルジム詳細`;
+  const title = withoutSiteName(gym.seo_title) ?? `${gym.name} | パーソナルジム詳細`;
   return {
     title,
     description: gym.meta_description,
@@ -64,7 +66,7 @@ export default async function GymDetailPage({
       has_trial, trial_fee,
       description, recommended_points, target_users, trainer_info, facilities,
       has_nutrition_support, has_private_room, is_female_friendly, supports_contest, is_near_station,
-      google_rating, google_review_count,
+      google_rating, google_review_count, updated_at,
       prefecture_id, city_id, latitude, longitude,
       prefectures:prefectures(name, slug),
       cities:cities(name, slug),
@@ -143,22 +145,49 @@ export default async function GymDetailPage({
     { "@type": "ListItem", position: (pref ? 1 : 0) + (city && pref ? 1 : 0) + 2, name: gym.name, item: `${siteUrl}/gyms/${gym.slug}/` },
   ];
 
-  const localBusinessLd: Record<string, unknown> = {
+  const pageUrl = `${siteUrl}/gyms/${gym.slug}/`;
+  const updatedLabel = formatJaDate(gym.updated_at);
+  const priceRange =
+    gym.monthly_fee_min != null
+      ? `月額${gym.monthly_fee_min.toLocaleString()}円〜`
+      : gym.total_price_min != null
+        ? `コース${gym.total_price_min.toLocaleString()}円〜`
+        : null;
+
+  // 評価（aggregateRating）は Google の評価を転載したものになるため出力しない。
+  // Google の構造化データガイドラインは他サイトから集めた評価のマークアップを認めていない。
+  const gymLd: Record<string, unknown> = {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: gym.name,
-    url: gym.website_url ?? `${siteUrl}/gyms/${gym.slug}/`,
-    ...(gym.address ? { address: { "@type": "PostalAddress", addressCountry: "JP", streetAddress: gym.address } } : {}),
-    ...(gym.phone ? { telephone: gym.phone } : {}),
-    ...(gym.description ? { description: stripMarkdownToPlainText(gym.description) } : {}),
-    ...(coverImage ? { image: coverImage.image_url } : {}),
-    ...(gym.google_rating != null ? {
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: gym.google_rating,
-        reviewCount: gym.google_review_count ?? 1,
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": pageUrl,
+        url: pageUrl,
+        name: `${gym.name}の料金・特徴`,
+        inLanguage: "ja",
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": `${pageUrl}#gym` },
+        ...(isoDate(gym.updated_at) ? { dateModified: isoDate(gym.updated_at) } : {}),
       },
-    } : {}),
+      {
+        "@type": "ExerciseGym",
+        "@id": `${pageUrl}#gym`,
+        name: gym.name,
+        ...(gym.website_url ? { url: gym.website_url } : {}),
+        ...(gym.address ? { address: { "@type": "PostalAddress", addressCountry: "JP", streetAddress: gym.address } } : {}),
+        ...(gym.latitude != null && gym.longitude != null
+          ? { geo: { "@type": "GeoCoordinates", latitude: gym.latitude, longitude: gym.longitude } }
+          : {}),
+        ...(gym.phone ? { telephone: gym.phone } : {}),
+        ...(priceRange ? { priceRange } : {}),
+        ...(gym.description ? { description: stripMarkdownToPlainText(gym.description).slice(0, 500) } : {}),
+        ...(coverImage ? { image: coverImage.image_url } : {}),
+        ...(gym.google_maps_url ? { hasMap: gym.google_maps_url } : {}),
+        ...(featureMap.length
+          ? { amenityFeature: featureMap.map((f) => ({ "@type": "LocationFeatureSpecification", name: f.label, value: true })) }
+          : {}),
+      },
+    ],
   };
 
   const breadcrumbLd = {
@@ -171,7 +200,7 @@ export default async function GymDetailPage({
     <div className="container" style={{ paddingTop: "1rem", paddingBottom: "2.5rem" }}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(gymLd) }}
       />
       <script
         type="application/ld+json"
@@ -207,6 +236,13 @@ export default async function GymDetailPage({
         >
           <TrainIcon size={14} style={{ color: "var(--color-gray-400)", flexShrink: 0 }} />
           {nearestStation.name}駅 徒歩{nearestStation.walkMinutes}分
+        </p>
+      )}
+      {updatedLabel && (
+        <p style={{ fontSize: "0.75rem", color: "var(--color-gray-500)", marginBottom: "1rem" }}>
+          情報更新日：<time dateTime={isoDate(gym.updated_at) ?? undefined}>{updatedLabel}</time>
+          <span style={{ margin: "0 0.375rem" }}>|</span>
+          <Link href="/policy/" style={{ color: "inherit", textDecoration: "underline" }}>掲載情報について</Link>
         </p>
       )}
 
@@ -279,7 +315,7 @@ export default async function GymDetailPage({
               {tags.map((tag: any) => (
                 <Link
                   key={tag.slug}
-                  href={`/search?tag=${tag.slug}`}
+                  href={`/search/?tag=${tag.slug}`}
                   className="badge badge-blue"
                 >
                   {tag.name}

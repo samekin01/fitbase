@@ -21,9 +21,9 @@ export function ClickTracker() {
       });
 
       if (navigator.sendBeacon) {
-        navigator.sendBeacon("/api/track-click", new Blob([payload], { type: "application/json" }));
+        navigator.sendBeacon("/api/track-click/", new Blob([payload], { type: "application/json" }));
       } else {
-        fetch("/api/track-click", {
+        fetch("/api/track-click/", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: payload,

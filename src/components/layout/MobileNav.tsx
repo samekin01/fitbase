@@ -80,10 +80,10 @@ export function MobileNav() {
         {/* その他ナビ */}
         <div style={{ borderBottom: "1px solid #F3F4F6" }}>
           {[
-            { href: "/search",   label: "ジムを検索する" },
-            { href: "/features", label: "特集" },
-            { href: "/rankings", label: "ランキング" },
-            { href: "/articles", label: "コラム" },
+            { href: "/search/",   label: "ジムを検索する" },
+            { href: "/features/", label: "特集" },
+            { href: "/rankings/", label: "ランキング" },
+            { href: "/articles/", label: "コラム" },
           ].map(({ href, label }) => (
             <Link key={href} href={href} style={{ display: "block", padding: "0.875rem 1rem", fontSize: "0.9375rem", fontWeight: 600, color: "#374151", textDecoration: "none", borderBottom: "1px solid #F9FAFB" }}>
               {label}
@@ -94,7 +94,7 @@ export function MobileNav() {
         {/* CTA */}
         <div style={{ padding: "1.25rem 1rem" }}>
           <Link
-            href="/contact"
+            href="/contact/"
             style={{ display: "block", textAlign: "center", padding: "0.875rem", backgroundColor: "#111827", color: "#FFFFFF", borderRadius: "6px", fontWeight: 700, fontSize: "0.9375rem", textDecoration: "none" }}
           >
             掲載を依頼する

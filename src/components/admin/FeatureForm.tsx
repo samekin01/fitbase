@@ -82,7 +82,7 @@ export function FeatureForm({ feature, prefectures, cities, stations, action, su
     setAiLoading(true);
     setAiError(null);
     try {
-      const res = await fetch("/api/admin/feature-ai-fill", {
+      const res = await fetch("/api/admin/feature-ai-fill/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ featureId: feature?.id, title, category, prefectureId, cityId, stationId, prefectureName, cityName, stationName }),
@@ -111,7 +111,7 @@ export function FeatureForm({ feature, prefectures, cities, stations, action, su
     setTitleLoading(true);
     setTitleError(null);
     try {
-      const res = await fetch("/api/admin/feature-title-suggest", {
+      const res = await fetch("/api/admin/feature-title-suggest/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prefectureId, cityId, stationId, prefectureName, cityName, stationName }),

@@ -18,7 +18,7 @@ export function RankingThumbnailGenerator({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/admin/ranking-thumbnail", {
+      const res = await fetch("/api/admin/ranking-thumbnail/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ rankingId }),

@@ -164,7 +164,7 @@ function ActivityLog({ gymId }: { gymId: string }) {
   const [isPending, startTransition] = useTransition();
 
   function load() {
-    fetch(`/api/admin/sales/activities?gymId=${gymId}`)
+    fetch(`/api/admin/sales/activities/?gymId=${gymId}`)
       .then((r) => r.json())
       .then((data) => setActivities(data.activities ?? []));
   }

@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { HeroSearchCard } from "@/components/search/HeroSearchCard";
 import { GymListItem } from "@/components/gym/GymListItem";
 import { GYM_LIST_SELECT, toGymSummary } from "@/lib/gym-query";
+import { organizationLd, websiteLd } from "@/lib/site";
 import {
   ChevronRightIcon,
   StarIcon,
@@ -88,14 +89,14 @@ const PREF_DATA = [
 ];
 
 const FEATURE_ITEMS = [
-  { icon: CurrencyYenIcon, label: "料金が安いジム", href: "/search?sort=price_asc", color: "#B45309", bg: "#FEF3C7" },
-  { icon: UsersIcon, label: "女性向け・女性専用", href: "/search?tag=female-friendly", color: "#DB2777", bg: "#FCE7F3" },
-  { icon: LockClosedIcon, label: "完全個室トレーニング", href: "/search?tag=private-room", color: "#6D28D9", bg: "#EDE9FE" },
-  { icon: ClipboardListIcon, label: "食事指導・栄養管理", href: "/search?tag=nutrition", color: "#047857", bg: "#D1FAE5" },
-  { icon: TrophyIcon, label: "コンテスト・大会対応", href: "/search?tag=contest", color: "#92400E", bg: "#FEF3C7" },
-  { icon: TrainIcon, label: "駅近（徒歩5分以内）", href: "/search?tag=near-station", color: "#0369A1", bg: "#E0F2FE" },
-  { icon: CalendarIcon, label: "体験レッスンあり", href: "/search?tag=trial", color: "#15803D", bg: "#DCFCE7" },
-  { icon: SparklesIcon, label: "評価・口コミが高い", href: "/search?sort=rating", color: "#7C3AED", bg: "#F3E8FF" },
+  { icon: CurrencyYenIcon, label: "料金が安いジム", href: "/search/?sort=price_asc", color: "#B45309", bg: "#FEF3C7" },
+  { icon: UsersIcon, label: "女性向け・女性専用", href: "/search/?tag=female-friendly", color: "#DB2777", bg: "#FCE7F3" },
+  { icon: LockClosedIcon, label: "完全個室トレーニング", href: "/search/?tag=private-room", color: "#6D28D9", bg: "#EDE9FE" },
+  { icon: ClipboardListIcon, label: "食事指導・栄養管理", href: "/search/?tag=nutrition", color: "#047857", bg: "#D1FAE5" },
+  { icon: TrophyIcon, label: "コンテスト・大会対応", href: "/search/?tag=contest", color: "#92400E", bg: "#FEF3C7" },
+  { icon: TrainIcon, label: "駅近（徒歩5分以内）", href: "/search/?tag=near-station", color: "#0369A1", bg: "#E0F2FE" },
+  { icon: CalendarIcon, label: "体験レッスンあり", href: "/search/?tag=trial", color: "#15803D", bg: "#DCFCE7" },
+  { icon: SparklesIcon, label: "評価・口コミが高い", href: "/search/?sort=rating", color: "#7C3AED", bg: "#F3E8FF" },
 ];
 
 function SectionHeading({
@@ -161,66 +162,6 @@ function SectionHeading({
   );
 }
 
-/* ── サンプルデータ（デザイン確認用・確認後削除）── */
-const SAMPLE_RANKING_GYMS = [
-  { slug: "rank-1", name: "RISE GYM 名古屋栄店", area_name: "名古屋市中区", monthly_fee_min: 39800, has_trial: true, is_female_friendly: false, has_private_room: true, has_nutrition_support: true, supports_contest: false, google_rating: 4.9, google_review_count: 214, image_url: null, address: null, total_price_min: null },
-  { slug: "rank-2", name: "Body Make Studio TOREMO", area_name: "名古屋市千種区", monthly_fee_min: 29800, has_trial: true, is_female_friendly: true, has_private_room: false, has_nutrition_support: true, supports_contest: false, google_rating: 4.8, google_review_count: 138, image_url: null, address: null, total_price_min: null },
-  { slug: "rank-3", name: "PERSONAL GYM EXCEED 岐阜店", area_name: "岐阜市", monthly_fee_min: 34800, has_trial: false, is_female_friendly: true, has_private_room: true, has_nutrition_support: false, supports_contest: true, google_rating: 4.7, google_review_count: 96, image_url: null, address: null, total_price_min: null },
-  { slug: "rank-4", name: "FitLab 浜松店", area_name: "浜松市中央区", monthly_fee_min: 32800, has_trial: true, is_female_friendly: false, has_private_room: false, has_nutrition_support: true, supports_contest: false, google_rating: 4.6, google_review_count: 77, image_url: null, address: null, total_price_min: null },
-  { slug: "rank-5", name: "TRANSFORM 四日市店", area_name: "四日市市", monthly_fee_min: 28000, has_trial: true, is_female_friendly: true, has_private_room: false, has_nutrition_support: false, supports_contest: false, google_rating: 4.5, google_review_count: 61, image_url: null, address: null, total_price_min: null },
-];
-
-const SAMPLE_FEATURED_GYMS = [
-  {
-    slug: "sample-1",
-    name: "RISE GYM 名古屋栄店",
-    area_name: "名古屋市中区",
-    address: "愛知県名古屋市中区栄3-1-1",
-    monthly_fee_min: 39800,
-    total_price_min: 119800,
-    has_trial: true,
-    is_female_friendly: false,
-    has_private_room: true,
-    has_nutrition_support: true,
-    supports_contest: false,
-    google_rating: 4.8,
-    google_review_count: 124,
-    image_url: null,
-  },
-  {
-    slug: "sample-2",
-    name: "Body Make Studio TOREMO",
-    area_name: "名古屋市千種区",
-    address: "愛知県名古屋市千種区今池1-2-3",
-    monthly_fee_min: 29800,
-    total_price_min: 89800,
-    has_trial: true,
-    is_female_friendly: true,
-    has_private_room: false,
-    has_nutrition_support: true,
-    supports_contest: false,
-    google_rating: 4.6,
-    google_review_count: 87,
-    image_url: null,
-  },
-  {
-    slug: "sample-3",
-    name: "PERSONAL GYM EXCEED 岐阜店",
-    area_name: "岐阜市",
-    address: "岐阜県岐阜市神田町8-4",
-    monthly_fee_min: 34800,
-    total_price_min: 104800,
-    has_trial: false,
-    is_female_friendly: true,
-    has_private_room: true,
-    has_nutrition_support: false,
-    supports_contest: true,
-    google_rating: 4.5,
-    google_review_count: 62,
-    image_url: null,
-  },
-];
-
 export default async function TopPage() {
   const supabase = createAdminClient();
 
@@ -248,6 +189,12 @@ export default async function TopPage() {
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [organizationLd(), websiteLd()] }),
+        }}
+      />
       {/* ════════════════════════════════════════
           HERO — 全幅ダーク＋下部重なり検索カード
       ════════════════════════════════════════ */}
@@ -316,7 +263,7 @@ export default async function TopPage() {
           }}
         >
           <div className="container">
-            <SectionHeading title="注目のパーソナルジム" href="/search?sort=rating" hrefLabel="すべて見る" />
+            <SectionHeading title="注目のパーソナルジム" href="/search/?sort=rating" hrefLabel="すべて見る" />
             <div
               className="grid-featured"
               style={{
@@ -325,7 +272,7 @@ export default async function TopPage() {
                 gap: "1rem",
               }}
             >
-              {(featuredGyms?.length ? featuredGyms : SAMPLE_FEATURED_GYMS).map((g: any) => {
+              {(featuredGyms ?? []).map((g: any) => {
                 const gym = toGymSummary(g);
                 return (
                   <Link
@@ -456,7 +403,7 @@ export default async function TopPage() {
         }}
       >
         <div className="container">
-          <SectionHeading title="エリアから探す" href="/search" hrefLabel="全エリアから検索" />
+          <SectionHeading title="エリアから探す" href="/search/" hrefLabel="全エリアから検索" />
 
           {/* SUUMOスタイルの表形式エリアナビ */}
           <div
@@ -578,7 +525,7 @@ export default async function TopPage() {
             }}
           >
             上記以外の市区町村も掲載しています。
-            <Link href="/search" style={{ color: "#1558D6", marginLeft: "0.25rem" }}>
+            <Link href="/search/" style={{ color: "#1558D6", marginLeft: "0.25rem" }}>
               キーワード検索
             </Link>
             からもお探しいただけます。
@@ -597,7 +544,7 @@ export default async function TopPage() {
         }}
       >
         <div className="container">
-          <SectionHeading title="条件・特徴から探す" href="/search" hrefLabel="すべての条件で検索" />
+          <SectionHeading title="条件・特徴から探す" href="/search/" hrefLabel="すべての条件で検索" />
 
           <div
             style={{
@@ -661,7 +608,7 @@ export default async function TopPage() {
       ════════════════════════════════════════ */}
       <section style={{ backgroundColor: "#FFFFFF", padding: "2.5rem 0" }}>
         <div className="container">
-          <SectionHeading title="新着ジム" href="/search" hrefLabel="ジムをすべて見る" />
+          <SectionHeading title="新着ジム" href="/search/" hrefLabel="ジムをすべて見る" />
 
           {newGyms && newGyms.length > 0 ? (
             <>
@@ -669,7 +616,7 @@ export default async function TopPage() {
                 <GymListItem key={gym.slug} gym={toGymSummary(gym)} />
               ))}
               <div style={{ textAlign: "center", paddingTop: "1.5rem" }}>
-                <Link href="/search" className="btn btn-secondary btn-lg">
+                <Link href="/search/" className="btn btn-secondary btn-lg">
                   掲載中のジムをすべて見る
                 </Link>
               </div>
@@ -706,7 +653,7 @@ export default async function TopPage() {
         }}
       >
         <div className="container">
-          <SectionHeading title="評価ランキング" href="/rankings" hrefLabel="ランキングをすべて見る" />
+          <SectionHeading title="評価ランキング" href="/rankings/" hrefLabel="ランキングをすべて見る" />
           <div
             style={{
               backgroundColor: "#FFFFFF",
@@ -715,10 +662,10 @@ export default async function TopPage() {
               overflow: "hidden",
             }}
           >
-            {(rankingGyms?.length ? rankingGyms : SAMPLE_RANKING_GYMS).map((g: any, idx: number) => {
+            {(rankingGyms ?? []).map((g: any, idx: number) => {
               const gym = toGymSummary(g);
               const rank = idx + 1;
-              const total = rankingGyms?.length ?? SAMPLE_RANKING_GYMS.length;
+              const total = rankingGyms?.length ?? 0;
 
               return (
                 <Link

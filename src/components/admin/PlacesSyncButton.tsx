@@ -9,7 +9,7 @@ export function PlacesSyncButton({ gymId }: { gymId: string }) {
     setStatus("loading");
     setMessage("");
     try {
-      const res = await fetch("/api/places/sync", {
+      const res = await fetch("/api/places/sync/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ gymId }),

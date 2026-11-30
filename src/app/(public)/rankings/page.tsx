@@ -7,7 +7,7 @@ import { Breadcrumb } from "@/components/layout/Breadcrumb";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "ランキング一覧 | FitBase",
+  title: "ランキング一覧",
   description: "東海エリアのパーソナルジムをエリア・テーマ別にランキング形式でまとめた一覧。",
   alternates: { canonical: "/rankings/" },
 };

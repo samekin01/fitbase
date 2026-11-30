@@ -1,3 +1,5 @@
+import { normalizeAddress } from "@/lib/address";
+
 const PLACES_BASE = "https://places.googleapis.com/v1";
 
 export type PlaceCandidate = {
@@ -83,7 +85,7 @@ export async function searchPlaces(
   const candidates = (data.places ?? []).map((p: any): PlaceCandidate => ({
     placeId: p.id ?? "",
     name: p.displayName?.text ?? "",
-    address: p.formattedAddress ?? "",
+    address: normalizeAddress(p.formattedAddress),
     lat: p.location?.latitude ?? 0,
     lng: p.location?.longitude ?? 0,
     rating: p.rating ?? null,
@@ -130,7 +132,7 @@ export async function fetchPlaceDetails(placeId: string): Promise<PlaceDetails> 
   return {
     placeId: p.id ?? placeId,
     name: p.displayName?.text ?? "",
-    address: p.formattedAddress ?? "",
+    address: normalizeAddress(p.formattedAddress),
     lat: p.location?.latitude ?? 0,
     lng: p.location?.longitude ?? 0,
     rating: p.rating ?? null,

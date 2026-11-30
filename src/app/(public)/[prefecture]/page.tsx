@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { withoutSiteName } from "@/lib/seo";
+import { WEBSITE_ID, formatJaDate, isoDate } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { GymListItem } from "@/components/gym/GymListItem";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
@@ -27,7 +29,7 @@ export async function generateMetadata({
     .eq("slug", slug)
     .single();
   if (!pref) return {};
-  const title = pref.seo_title ?? `${pref.name}のパーソナルジム一覧`;
+  const title = withoutSiteName(pref.seo_title) ?? `${pref.name}のパーソナルジム一覧`;
   return {
     title,
     description: pref.meta_description,
@@ -57,7 +59,14 @@ export default async function PrefecturePage({
 
   if (!pref) notFound();
 
-  const [{ data: cities }, { data: gyms, count }, { data: features }, { data: rankings }] = await Promise.all([
+  const [{ data: latestRows }, { data: cities }, { data: gyms, count }, { data: features }, { data: rankings }] = await Promise.all([
+    supabase
+      .from("gyms")
+      .select("updated_at")
+      .eq("status", "published")
+      .eq("prefecture_id", pref.id)
+      .order("updated_at", { ascending: false })
+      .limit(1),
     supabase
       .from("cities")
       .select("id, name, slug")
@@ -98,11 +107,39 @@ export default async function PrefecturePage({
     ],
   };
 
+  const pageUrl = `${siteUrl}/${slug}/`;
+  const updatedAt = latestRows?.[0]?.updated_at ?? null;
+  const updatedLabel = formatJaDate(updatedAt);
+  const listLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": pageUrl,
+    url: pageUrl,
+    name: `${pref.name}のパーソナルジム一覧`,
+    inLanguage: "ja",
+    isPartOf: { "@id": WEBSITE_ID },
+    ...(isoDate(updatedAt) ? { dateModified: isoDate(updatedAt) } : {}),
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: totalCount,
+      itemListElement: (gyms ?? []).map((g: any, i: number) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: g.name,
+        url: `${siteUrl}/gyms/${g.slug}/`,
+      })),
+    },
+  };
+
   return (
     <div className="container" style={{ paddingTop: "1rem", paddingBottom: "3rem" }}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(listLd) }}
       />
       <Breadcrumb
         items={[
@@ -126,6 +163,11 @@ export default async function PrefecturePage({
         </h1>
         <p style={{ fontSize: "0.875rem", color: "var(--color-gray-500)", marginBottom: pref.intro_text ? "0.875rem" : 0 }}>
           {totalCount}件のジムが見つかりました
+          {updatedLabel && (
+            <span style={{ marginLeft: "0.75rem" }}>
+              情報更新日：<time dateTime={isoDate(updatedAt) ?? undefined}>{updatedLabel}</time>
+            </span>
+          )}
         </p>
 
         {pref.intro_text && (
@@ -190,7 +232,7 @@ export default async function PrefecturePage({
 
           {totalCount > 20 && (
             <div style={{ textAlign: "center", paddingTop: "1.5rem" }}>
-              <Link href={`/search?pref=${slug}`} className="btn btn-secondary btn-lg">
+              <Link href={`/search/?pref=${slug}`} className="btn btn-secondary btn-lg">
                 {pref.name}のジムを全{totalCount}件検索
               </Link>
             </div>

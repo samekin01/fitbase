@@ -157,7 +157,7 @@ export function RankingThumbnailEditor({ rankingId, imageUrl }: { rankingId: str
       canvas.discardActiveObject();
       canvas.requestRenderAll();
       const dataUrl = canvas.toDataURL({ format: "png", quality: 1, multiplier: EXPORT_MULTIPLIER });
-      const res = await fetch("/api/admin/ranking-thumbnail-save", {
+      const res = await fetch("/api/admin/ranking-thumbnail-save/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ rankingId, dataUrl }),

@@ -34,7 +34,7 @@ export function StationLinkRunner({ gyms }: { gyms: GymRow[] }) {
   async function runOne(gymId: string) {
     setJobStatus(gymId, { status: "running", result: undefined });
     try {
-      const res = await fetch("/api/admin/link-station", {
+      const res = await fetch("/api/admin/link-station/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ gymId }),

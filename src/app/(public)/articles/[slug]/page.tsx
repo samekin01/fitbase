@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { withoutSiteName } from "@/lib/seo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { TocBox } from "@/components/content/TocBox";
@@ -29,7 +30,7 @@ export async function generateMetadata({
     .eq("status", "published")
     .single();
   if (!article) return {};
-  const title = article.seo_title ?? `${article.title} | FitBase コラム`;
+  const title = withoutSiteName(article.seo_title) ?? `${article.title} | コラム`;
   return {
     title,
     description: article.meta_description,

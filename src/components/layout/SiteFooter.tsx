@@ -9,34 +9,35 @@ const FOOTER_COLS = [
       { label: "岐阜県のパーソナルジム", href: "/gifu/" },
       { label: "三重県のパーソナルジム", href: "/mie/" },
       { label: "静岡県のパーソナルジム", href: "/shizuoka/" },
-      { label: "ジムをすべて検索", href: "/search" },
+      { label: "ジムをすべて検索", href: "/search/" },
     ],
   },
   {
     title: "特集・コンテンツ",
     links: [
-      { label: "特集一覧", href: "/features" },
-      { label: "ランキング", href: "/rankings" },
-      { label: "コラム・記事", href: "/articles" },
+      { label: "特集一覧", href: "/features/" },
+      { label: "ランキング", href: "/rankings/" },
+      { label: "コラム・記事", href: "/articles/" },
     ],
   },
   {
     title: "条件で探す",
     links: [
-      { label: "安いジムを探す", href: "/search?sort=price_asc" },
-      { label: "女性向けジム", href: "/search?tag=female-friendly" },
-      { label: "完全個室ジム", href: "/search?tag=private-room" },
-      { label: "体験あり", href: "/search?tag=trial" },
-      { label: "コンテスト対応", href: "/search?tag=contest" },
+      { label: "安いジムを探す", href: "/search/?sort=price_asc" },
+      { label: "女性向けジム", href: "/search/?tag=female-friendly" },
+      { label: "完全個室ジム", href: "/search/?tag=private-room" },
+      { label: "体験あり", href: "/search/?tag=trial" },
+      { label: "コンテスト対応", href: "/search/?tag=contest" },
     ],
   },
   {
     title: "サイト情報",
     links: [
-      { label: "FitBase について", href: "/about" },
-      { label: "お問い合わせ", href: "/contact" },
-      { label: "プライバシーポリシー", href: "/privacy" },
-      { label: "利用規約", href: "/terms" },
+      { label: "FitBaseについて", href: "/about/" },
+      { label: "掲載ポリシー", href: "/policy/" },
+      { label: "お問い合わせ", href: "/contact/" },
+      { label: "プライバシーポリシー", href: "/privacy/" },
+      { label: "利用規約", href: "/terms/" },
     ],
   },
 ];
@@ -114,13 +115,13 @@ export function SiteFooter() {
               店舗の方へ
             </p>
             <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
-              <Link href="/contact" style={{ fontSize: "0.8125rem", color: "#D1D5DB" }}>
+              <Link href="/contact/" style={{ fontSize: "0.8125rem", color: "#D1D5DB" }}>
                 新規掲載・お問い合わせ
               </Link>
-              <Link href="/contact" style={{ fontSize: "0.8125rem", color: "#D1D5DB" }}>
+              <Link href="/contact/" style={{ fontSize: "0.8125rem", color: "#D1D5DB" }}>
                 掲載情報の修正依頼
               </Link>
-              <Link href="/contact" style={{ fontSize: "0.8125rem", color: "#D1D5DB" }}>
+              <Link href="/contact/" style={{ fontSize: "0.8125rem", color: "#D1D5DB" }}>
                 掲載削除依頼
               </Link>
             </div>
@@ -132,10 +133,10 @@ export function SiteFooter() {
               &copy; {new Date().getFullYear()} FitBase. All rights reserved.
             </p>
             <nav style={{ display: "flex", gap: "1.25rem" }}>
-              <Link href="/privacy" style={{ fontSize: "0.75rem", color: "#6B7280" }}>
+              <Link href="/privacy/" style={{ fontSize: "0.75rem", color: "#6B7280" }}>
                 プライバシーポリシー
               </Link>
-              <Link href="/terms" style={{ fontSize: "0.75rem", color: "#6B7280" }}>
+              <Link href="/terms/" style={{ fontSize: "0.75rem", color: "#6B7280" }}>
                 利用規約
               </Link>
             </nav>

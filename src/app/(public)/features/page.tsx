@@ -7,7 +7,7 @@ import { Breadcrumb } from "@/components/layout/Breadcrumb";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "特集一覧 | FitBase",
+  title: "特集一覧",
   description: "東海エリアのパーソナルジムをテーマ・エリア別にまとめた特集一覧。",
   alternates: { canonical: "/features/" },
 };

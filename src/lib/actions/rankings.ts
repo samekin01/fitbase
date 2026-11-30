@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateAndNotify } from "@/lib/indexnow";
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ContentStatus } from "@/types/tables";
@@ -56,7 +57,7 @@ export async function updateRanking(id: string, formData: FormData) {
   if (error) return { error: error.message };
 
   const { data: ranking } = await supabase.from("rankings").select("slug").eq("id", id).single();
-  if (ranking?.slug) revalidatePath(`/rankings/${ranking.slug}`);
+  if (ranking?.slug) revalidateAndNotify(`/rankings/${ranking.slug}`);
   revalidatePath("/admin/rankings");
   revalidatePath("/rankings");
   return { success: true };
@@ -87,7 +88,7 @@ export async function uploadRankingThumbnail(rankingId: string, formData: FormDa
   if (updateError) throw new Error(updateError.message);
 
   const { data: ranking } = await supabase.from("rankings").select("slug").eq("id", rankingId).single();
-  if (ranking?.slug) revalidatePath(`/rankings/${ranking.slug}`);
+  if (ranking?.slug) revalidateAndNotify(`/rankings/${ranking.slug}`);
   revalidatePath(`/admin/rankings/${rankingId}`);
 }
 
@@ -97,7 +98,7 @@ export async function updateRankingStatus(id: string, status: ContentStatus) {
   if (error) throw new Error(error.message);
 
   const { data: ranking } = await supabase.from("rankings").select("slug").eq("id", id).single();
-  if (ranking?.slug) revalidatePath(`/rankings/${ranking.slug}`);
+  if (ranking?.slug) revalidateAndNotify(`/rankings/${ranking.slug}`);
   revalidatePath("/admin/rankings");
   revalidatePath("/rankings");
 }
@@ -109,7 +110,7 @@ export async function deleteRanking(id: string) {
   const { error } = await supabase.from("rankings").delete().eq("id", id);
   if (error) throw new Error(error.message);
 
-  if (ranking?.slug) revalidatePath(`/rankings/${ranking.slug}`);
+  if (ranking?.slug) revalidateAndNotify(`/rankings/${ranking.slug}`);
   revalidatePath("/admin/rankings");
   revalidatePath("/rankings");
   redirect("/admin/rankings");
@@ -131,7 +132,7 @@ export async function addRankingGym(rankingId: string, formData: FormData) {
   if (error) throw new Error(error.message);
 
   const { data: ranking } = await supabase.from("rankings").select("slug").eq("id", rankingId).single();
-  if (ranking?.slug) revalidatePath(`/rankings/${ranking.slug}`);
+  if (ranking?.slug) revalidateAndNotify(`/rankings/${ranking.slug}`);
   revalidatePath(`/admin/rankings/${rankingId}/gyms`);
 }
 
@@ -141,7 +142,7 @@ export async function removeRankingGym(rankingId: string, rowId: string) {
   if (error) throw new Error(error.message);
 
   const { data: ranking } = await supabase.from("rankings").select("slug").eq("id", rankingId).single();
-  if (ranking?.slug) revalidatePath(`/rankings/${ranking.slug}`);
+  if (ranking?.slug) revalidateAndNotify(`/rankings/${ranking.slug}`);
   revalidatePath(`/admin/rankings/${rankingId}/gyms`);
 }
 
@@ -157,7 +158,7 @@ export async function updateRankingGym(rankingId: string, rowId: string, formDat
   if (error) throw new Error(error.message);
 
   const { data: ranking } = await supabase.from("rankings").select("slug").eq("id", rankingId).single();
-  if (ranking?.slug) revalidatePath(`/rankings/${ranking.slug}`);
+  if (ranking?.slug) revalidateAndNotify(`/rankings/${ranking.slug}`);
   revalidatePath(`/admin/rankings/${rankingId}/gyms`);
 }
 
@@ -201,7 +202,7 @@ export async function autoRankGyms(rankingId: string, formData: FormData) {
   );
   if (error) throw new Error(error.message);
 
-  if (ranking.slug) revalidatePath(`/rankings/${ranking.slug}`);
+  if (ranking.slug) revalidateAndNotify(`/rankings/${ranking.slug}`);
   revalidatePath(`/admin/rankings/${rankingId}/gyms`);
 }
 

@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // sitemap・canonical・要件定義書 §7.1 の URL 表記（末尾スラッシュ付き）に揃える
+  trailingSlash: true,
   typescript: {
     ignoreBuildErrors: true,
   },

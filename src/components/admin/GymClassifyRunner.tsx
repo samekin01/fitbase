@@ -27,7 +27,7 @@ export function GymClassifyRunner({ gyms }: { gyms: Gym[] }) {
       if (job.status === "gym" || job.status === "non_gym") continue;
       updateJob(job.id, { status: "running" });
       try {
-        const res = await fetch("/api/admin/gym-classify", {
+        const res = await fetch("/api/admin/gym-classify/", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ gymId: job.id }),

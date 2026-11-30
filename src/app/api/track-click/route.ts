@@ -5,7 +5,9 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   if (!body) return NextResponse.json({ ok: false }, { status: 400 });
 
-  const path = typeof body.path === "string" ? body.path.slice(0, 255) : null;
+  // trailingSlash 導入前（"/aichi"）と後（"/aichi/"）のデータを同じページとして集計できるよう、
+  // ルート以外の末尾スラッシュを取り除いて保存する
+  const path = typeof body.path === "string" ? body.path.slice(0, 255).replace(/(.)\/$/, "$1") : null;
   const xPct = Number(body.xPct);
   const yPct = Number(body.yPct);
   const docHeight = Number(body.docHeight);

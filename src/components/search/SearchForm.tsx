@@ -26,7 +26,7 @@ export function SearchForm({ placeholder = "ジム名・エリアで検索", def
     }
     params.delete("page");
     startTransition(() => {
-      router.push(`/search?${params.toString()}`);
+      router.push(`/search/?${params.toString()}`);
     });
   }
 

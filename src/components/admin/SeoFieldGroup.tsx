@@ -43,7 +43,8 @@ export function SeoFieldGroup({
           onChange={(e) => setTitle(e.target.value)}
           className="form-input"
         />
-        <div style={{ textAlign: "right", marginTop: "0.25rem" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: "0.25rem", fontSize: "0.75rem", color: "#6B7280" }}>
+          <span>末尾の「| FitBase」は自動で付くため入力不要です</span>
           <CounterLabel length={title.length} max={TITLE_MAX} />
         </div>
       </Field>

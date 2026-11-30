@@ -13,7 +13,7 @@ export async function generateMetadata({
   const gym = await getGymBasicBySlug(slug);
   if (!gym) return {};
   return {
-    title: `${gym.name} の情報修正依頼 | FitBase`,
+    title: `${gym.name} の情報修正依頼`,
     robots: { index: false },
   };
 }

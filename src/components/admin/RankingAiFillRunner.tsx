@@ -32,7 +32,7 @@ export function RankingAiFillRunner({ rankings }: { rankings: Ranking[] }) {
       if (job.status === "done") continue;
       updateJob(job.id, { status: "running" });
       try {
-        const res = await fetch("/api/admin/ranking-ai-fill", {
+        const res = await fetch("/api/admin/ranking-ai-fill/", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ rankingId: job.id }),

@@ -3,7 +3,7 @@ import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { ContactForm } from "@/components/forms/ContactForm";
 
 export const metadata: Metadata = {
-  title: "お問い合わせ | FitBase",
+  title: "お問い合わせ",
   description: "FitBaseへのお問い合わせはこちらから。新規掲載のご相談、サイトに関するご質問などお気軽にご連絡ください。",
   alternates: { canonical: "/contact/" },
 };

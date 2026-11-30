@@ -31,8 +31,8 @@ export function PlacesImporter({ prefectures, cities }: { prefectures: Prefectur
     setRows([]);
 
     const stationsUrl = cityId
-      ? `/api/places/stations?cityId=${cityId}`
-      : `/api/places/stations?prefectureId=${prefectureId}`;
+      ? `/api/places/stations/?cityId=${cityId}`
+      : `/api/places/stations/?prefectureId=${prefectureId}`;
     const stationsRes = await fetch(stationsUrl);
     const stationsData = await stationsRes.json();
     if (!stationsRes.ok) {
@@ -51,7 +51,7 @@ export function PlacesImporter({ prefectures, cities }: { prefectures: Prefectur
     for (let i = 0; i < stations.length; i++) {
       const st = stations[i];
       try {
-        const res = await fetch("/api/places/search", {
+        const res = await fetch("/api/places/search/", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ query, lat: st.latitude, lng: st.longitude, radius: 1200 }),
@@ -92,7 +92,7 @@ export function PlacesImporter({ prefectures, cities }: { prefectures: Prefectur
     if (!selected.length) return;
     startTransition(async () => {
       try {
-        const res = await fetch("/api/places/import", {
+        const res = await fetch("/api/places/import/", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ candidates: selected, prefectureId, query }),

@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { withoutSiteName } from "@/lib/seo";
+import { WEBSITE_ID, formatJaDate, isoDate } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { GymListItem } from "@/components/gym/GymListItem";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
@@ -32,7 +34,7 @@ export async function generateMetadata({
     .eq("slug", citySlug)
     .single();
   if (!city || (city.prefectures as any)?.slug !== prefSlug) return {};
-  const title = city.seo_title ?? `${city.name}のパーソナルジム一覧`;
+  const title = withoutSiteName(city.seo_title) ?? `${city.name}のパーソナルジム一覧`;
   return {
     title,
     description: city.meta_description,
@@ -71,7 +73,14 @@ export default async function CityPage({
 
   if (!city) notFound();
 
-  const [{ data: gyms, count }, { data: features }, { data: rankings }] = await Promise.all([
+  const [{ data: latestRows }, { data: gyms, count }, { data: features }, { data: rankings }] = await Promise.all([
+    supabase
+      .from("gyms")
+      .select("updated_at")
+      .eq("status", "published")
+      .eq("city_id", city.id)
+      .order("updated_at", { ascending: false })
+      .limit(1),
     supabase
       .from("gyms")
       .select(GYM_LIST_SELECT, { count: "exact" })
@@ -108,11 +117,39 @@ export default async function CityPage({
     ],
   };
 
+  const pageUrl = `${siteUrl}/${prefSlug}/${citySlug}/`;
+  const updatedAt = latestRows?.[0]?.updated_at ?? null;
+  const updatedLabel = formatJaDate(updatedAt);
+  const listLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": pageUrl,
+    url: pageUrl,
+    name: `${city.name}のパーソナルジム一覧`,
+    inLanguage: "ja",
+    isPartOf: { "@id": WEBSITE_ID },
+    ...(isoDate(updatedAt) ? { dateModified: isoDate(updatedAt) } : {}),
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: totalCount,
+      itemListElement: (gyms ?? []).map((g: any, i: number) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: g.name,
+        url: `${siteUrl}/gyms/${g.slug}/`,
+      })),
+    },
+  };
+
   return (
     <div className="container" style={{ paddingTop: "1rem", paddingBottom: "2.5rem" }}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(listLd) }}
       />
       <Breadcrumb
         items={[
@@ -137,6 +174,11 @@ export default async function CityPage({
         </h1>
         <p style={{ fontSize: "0.875rem", color: "var(--color-gray-500)", marginBottom: city.intro_text ? "0.875rem" : 0 }}>
           {totalCount}件のジムが見つかりました
+          {updatedLabel && (
+            <span style={{ marginLeft: "0.75rem" }}>
+              情報更新日：<time dateTime={isoDate(updatedAt) ?? undefined}>{updatedLabel}</time>
+            </span>
+          )}
         </p>
         {city.intro_text && (
           <p style={{ fontSize: "0.875rem", color: "var(--color-gray-700)", lineHeight: 1.8, marginBottom: 0 }}>
@@ -154,7 +196,7 @@ export default async function CityPage({
 
           {totalCount > 30 && (
             <div style={{ textAlign: "center", paddingTop: "1.5rem" }}>
-              <Link href={`/search?pref=${prefSlug}&city=${citySlug}`} className="btn btn-secondary btn-lg">
+              <Link href={`/search/?pref=${prefSlug}&city=${citySlug}`} className="btn btn-secondary btn-lg">
                 {city.name}のジムを全{totalCount}件検索
               </Link>
             </div>

@@ -77,7 +77,7 @@ export function HeroSearchCard({ prefectures }: { prefectures: Prefecture[] }) {
     if (prefSlug) params.set("pref", prefSlug);
     for (const f of activeFeatures) params.set(f, "1");
     if (maxPrice) params.set("maxprice", maxPrice);
-    router.push(`/search${params.size ? `?${params.toString()}` : ""}`);
+    router.push(`/search/${params.size ? `?${params.toString()}` : ""}`);
   }
 
   return (

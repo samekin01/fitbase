@@ -40,7 +40,7 @@ export function SeoAiFillRunner({ targets }: { targets: SeoAiTarget[] }) {
   async function generateOne(job: Job) {
     updateJob(job.id, { status: "generating" });
     try {
-      const res = await fetch("/api/admin/seo-ai-fill", {
+      const res = await fetch("/api/admin/seo-ai-fill/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ table: job.table, id: job.id }),
@@ -72,7 +72,7 @@ export function SeoAiFillRunner({ targets }: { targets: SeoAiTarget[] }) {
   async function applyOne(job: Job) {
     updateJob(job.id, { status: "applying" });
     try {
-      const res = await fetch("/api/admin/seo-ai-apply", {
+      const res = await fetch("/api/admin/seo-ai-apply/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

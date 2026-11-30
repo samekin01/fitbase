@@ -54,14 +54,14 @@ const PREF_DATA = [
 ];
 
 const CONDITION_ITEMS = [
-  { icon: CurrencyYenIcon, label: "料金が安いジム", href: "/search?sort=price_asc" },
-  { icon: UsersIcon, label: "女性向け・女性専用", href: "/search?tag=female-friendly" },
-  { icon: LockClosedIcon, label: "完全個室トレーニング", href: "/search?tag=private-room" },
-  { icon: ClipboardListIcon, label: "食事指導・栄養管理あり", href: "/search?tag=nutrition" },
-  { icon: TrophyIcon, label: "コンテスト・大会対応", href: "/search?tag=contest" },
-  { icon: TrainIcon, label: "駅近（徒歩5分以内）", href: "/search?tag=near-station" },
-  { icon: CalendarIcon, label: "体験レッスンあり", href: "/search?tag=trial" },
-  { icon: SparklesIcon, label: "評価・口コミが高い", href: "/search?sort=rating" },
+  { icon: CurrencyYenIcon, label: "料金が安いジム", href: "/search/?sort=price_asc" },
+  { icon: UsersIcon, label: "女性向け・女性専用", href: "/search/?tag=female-friendly" },
+  { icon: LockClosedIcon, label: "完全個室トレーニング", href: "/search/?tag=private-room" },
+  { icon: ClipboardListIcon, label: "食事指導・栄養管理あり", href: "/search/?tag=nutrition" },
+  { icon: TrophyIcon, label: "コンテスト・大会対応", href: "/search/?tag=contest" },
+  { icon: TrainIcon, label: "駅近（徒歩5分以内）", href: "/search/?tag=near-station" },
+  { icon: CalendarIcon, label: "体験レッスンあり", href: "/search/?tag=trial" },
+  { icon: SparklesIcon, label: "評価・口コミが高い", href: "/search/?sort=rating" },
 ];
 
 export function SiteHeader() {
@@ -110,7 +110,7 @@ export function SiteHeader() {
           <nav className="nav-desktop" style={{ display: "flex", alignItems: "stretch", height: "60px" }}>
             {/* ジムを探す（メガドロップダウン） */}
             <div className="nav-has-dropdown">
-              <Link href="/search">
+              <Link href="/search/">
                 ジムを探す
                 <ChevronDownIcon size={14} style={{ color: "#9CA3AF" }} />
               </Link>
@@ -158,7 +158,7 @@ export function SiteHeader() {
 
                   <div style={{ marginTop: "1rem", paddingTop: "0.75rem", borderTop: "1px solid #F3F4F6" }}>
                     <Link
-                      href="/search"
+                      href="/search/"
                       style={{
                         display: "inline-flex",
                         alignItems: "center",
@@ -208,7 +208,7 @@ export function SiteHeader() {
 
             {/* 特集 */}
             <Link
-              href="/features"
+              href="/features/"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -227,7 +227,7 @@ export function SiteHeader() {
 
             {/* ランキング */}
             <Link
-              href="/rankings"
+              href="/rankings/"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -246,7 +246,7 @@ export function SiteHeader() {
 
             {/* コラム */}
             <Link
-              href="/articles"
+              href="/articles/"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -273,7 +273,7 @@ export function SiteHeader() {
               }}
             >
               <Link
-                href="/contact"
+                href="/contact/"
                 style={{
                   display: "inline-flex",
                   alignItems: "center",

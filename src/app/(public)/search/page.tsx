@@ -41,7 +41,7 @@ function buildUrl(base: URLSearchParams, overrides: Record<string, string | null
   }
   p.delete("page");
   const qs = p.toString();
-  return `/search${qs ? `?${qs}` : ""}`;
+  return `/search/${qs ? `?${qs}` : ""}`;
 }
 
 export default async function SearchPage({
@@ -201,7 +201,7 @@ export default async function SearchPage({
           {/* キーワード */}
           <div className="filter-section">
             <p className="filter-section__title">キーワード</p>
-            <form method="get" action="/search">
+            <form method="get" action="/search/">
               {prefSlug && <input type="hidden" name="pref" value={prefSlug} />}
               {citySlug && <input type="hidden" name="city" value={citySlug} />}
               {tagSlug && <input type="hidden" name="tag" value={tagSlug} />}
@@ -353,7 +353,7 @@ export default async function SearchPage({
 
               {/* 並び順（リストのみ） */}
               {view === "list" && (
-                <form method="get" action="/search" style={{ display: "flex", alignItems: "center", gap: "0.375rem" }}>
+                <form method="get" action="/search/" style={{ display: "flex", alignItems: "center", gap: "0.375rem" }}>
                   {q && <input type="hidden" name="q" value={q} />}
                   {prefSlug && <input type="hidden" name="pref" value={prefSlug} />}
                   {citySlug && <input type="hidden" name="city" value={citySlug} />}
@@ -423,7 +423,7 @@ export default async function SearchPage({
                       const np = new URLSearchParams(baseParams);
                       if (sort !== "newest") np.set("sort", sort);
                       np.set("page", String(p));
-                      return `/search?${np.toString()}`;
+                      return `/search/?${np.toString()}`;
                     }}
                   />
                 </>

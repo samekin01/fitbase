@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateAndNotify } from "@/lib/indexnow";
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ContentStatus } from "@/types/tables";
@@ -62,7 +63,7 @@ export async function updateArticle(id: string, formData: FormData) {
   if (error) return { error: error.message };
 
   const { data: article } = await supabase.from("articles").select("slug").eq("id", id).single();
-  if (article?.slug) revalidatePath(`/articles/${article.slug}`);
+  if (article?.slug) revalidateAndNotify(`/articles/${article.slug}`);
   revalidatePath("/admin/articles");
   revalidatePath("/articles");
   return { success: true };
@@ -80,7 +81,7 @@ export async function updateArticleStatus(id: string, status: ContentStatus) {
   const { error } = await supabase.from("articles").update(updateData).eq("id", id);
   if (error) throw new Error(error.message);
 
-  if (article?.slug) revalidatePath(`/articles/${article.slug}`);
+  if (article?.slug) revalidateAndNotify(`/articles/${article.slug}`);
   revalidatePath("/admin/articles");
   revalidatePath("/articles");
 }
@@ -92,7 +93,7 @@ export async function deleteArticle(id: string) {
   const { error } = await supabase.from("articles").delete().eq("id", id);
   if (error) throw new Error(error.message);
 
-  if (article?.slug) revalidatePath(`/articles/${article.slug}`);
+  if (article?.slug) revalidateAndNotify(`/articles/${article.slug}`);
   revalidatePath("/admin/articles");
   revalidatePath("/articles");
   redirect("/admin/articles");

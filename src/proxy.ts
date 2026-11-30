@@ -3,17 +3,26 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // robots.txtのDisallowを無視して/searchを無限に巡回するボット対策。
 // DB問い合わせ・画面生成の前段でブロックすることでコストを抑える。
-const BLOCKED_BOT_UA = /meta-externalagent|facebookexternalhit|bytespider|petalbot|mj12bot/i;
+const BLOCKED_BOT_UA = /bytespider|petalbot|mj12bot/i;
+
+// Meta のクローラー（Meta AI の参照元収集・Facebook/Instagram のリンクプレビュー）は、
+// 全面遮断すると Meta AI からの引用やシェア時のプレビューが出なくなるため、
+// コストの原因だった検索結果ページと画像最適化エンドポイントだけ遮断する。
+const META_BOT_UA = /meta-externalagent|meta-externalfetcher|facebookexternalhit/i;
+const META_BOT_BLOCKED_PATHS = /^\/(search|_next\/image)(\/|$)/;
 
 export async function proxy(request: NextRequest) {
   const userAgent = request.headers.get("user-agent") ?? "";
+  const pathname = request.nextUrl.pathname;
   if (BLOCKED_BOT_UA.test(userAgent)) {
+    return new NextResponse("Forbidden", { status: 403 });
+  }
+  if (META_BOT_UA.test(userAgent) && META_BOT_BLOCKED_PATHS.test(pathname)) {
     return new NextResponse("Forbidden", { status: 403 });
   }
 
   // 管理画面以外（公開ページ・画像最適化エンドポイント等）はボットチェックのみ行い、
   // Supabaseへの認証確認はせずそのまま通す（不要なコストをかけない）。
-  const pathname = request.nextUrl.pathname;
   const isAdminPath = pathname.startsWith("/admin");
   if (!isAdminPath) {
     return NextResponse.next();
@@ -50,17 +59,17 @@ export async function proxy(request: NextRequest) {
     request.nextUrl.pathname.startsWith("/admin") &&
     !request.nextUrl.pathname.startsWith("/admin/login");
 
-  const isLoginPage = request.nextUrl.pathname === "/admin/login";
+  const isLoginPage = request.nextUrl.pathname.replace(/\/$/, "") === "/admin/login";
 
   if (isAdminRoute && !user) {
     const url = request.nextUrl.clone();
-    url.pathname = "/admin/login";
+    url.pathname = "/admin/login/";
     return NextResponse.redirect(url);
   }
 
   if (isLoginPage && user) {
     const url = request.nextUrl.clone();
-    url.pathname = "/admin";
+    url.pathname = "/admin/";
     return NextResponse.redirect(url);
   }
 

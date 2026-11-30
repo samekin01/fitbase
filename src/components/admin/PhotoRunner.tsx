@@ -29,7 +29,7 @@ export function PhotoRunner({ gyms }: { gyms: Gym[] }) {
       if (!overwrite && (job.status === "done" || job.status === "skipped")) continue;
       updateJob(job.id, { status: "running" });
       try {
-        const res = await fetch("/api/admin/ai-photo", {
+        const res = await fetch("/api/admin/ai-photo/", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ gymId: job.id }),

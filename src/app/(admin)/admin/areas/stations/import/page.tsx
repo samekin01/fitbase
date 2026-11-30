@@ -25,7 +25,7 @@ export default function StationImportPage() {
     formData.append("file", file);
 
     try {
-      const res = await fetch("/api/admin/import-stations", { method: "POST", body: formData });
+      const res = await fetch("/api/admin/import-stations/", { method: "POST", body: formData });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error ?? "エラーが発生しました");

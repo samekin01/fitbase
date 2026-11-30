@@ -32,7 +32,7 @@ export function HeatmapViewer({ siteUrl, paths }: { siteUrl: string; paths: Path
   useEffect(() => {
     if (!selectedPath) return;
     setLoading(true);
-    fetch(`/api/admin/heatmap-points?path=${encodeURIComponent(selectedPath)}&days=${days}`)
+    fetch(`/api/admin/heatmap-points/?path=${encodeURIComponent(selectedPath)}&days=${days}`)
       .then((r) => r.json())
       .then((data) => setRawPoints(data.points ?? []))
       .finally(() => setLoading(false));

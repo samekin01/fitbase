@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateAndNotify } from "@/lib/indexnow";
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -98,7 +99,7 @@ export async function updateGym(id: string, formData: FormData) {
       .eq("id", id)
       .single();
     if (gym?.slug) {
-      revalidatePath(`/gyms/${gym.slug}`);
+      revalidateAndNotify(`/gyms/${gym.slug}`);
     }
   }
 
@@ -112,7 +113,7 @@ export async function updateGymStatus(gymId: string, status: string) {
   const { data: gym } = await supabase.from("gyms").select("slug, status").eq("id", gymId).single();
   const { error } = await supabase.from("gyms").update({ status } as any).eq("id", gymId);
   if (error) throw new Error(error.message);
-  if (gym?.slug) revalidatePath(`/gyms/${gym.slug}`);
+  if (gym?.slug) revalidateAndNotify(`/gyms/${gym.slug}`);
   revalidatePath("/admin/gyms");
 }
 
@@ -143,7 +144,7 @@ export async function deleteGym(id: string) {
   if (error) throw new Error(error.message);
 
   if (gym?.status === "published" && gym?.slug) {
-    revalidatePath(`/gyms/${gym.slug}`);
+    revalidateAndNotify(`/gyms/${gym.slug}`);
   }
 
   revalidatePath("/admin/gyms");

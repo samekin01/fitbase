@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateAndNotify } from "@/lib/indexnow";
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ContentStatus } from "@/types/tables";
@@ -125,7 +126,7 @@ export async function updateFeature(id: string, formData: FormData) {
   if (gymError) return { error: gymError };
 
   const { data: feature } = await supabase.from("features").select("slug").eq("id", id).single();
-  if (feature?.slug) revalidatePath(`/features/${feature.slug}`);
+  if (feature?.slug) revalidateAndNotify(`/features/${feature.slug}`);
   revalidatePath("/admin/features");
   revalidatePath("/features");
   return { success: true };
@@ -137,7 +138,7 @@ export async function updateFeatureStatus(id: string, status: ContentStatus) {
   if (error) throw new Error(error.message);
 
   const { data: feature } = await supabase.from("features").select("slug").eq("id", id).single();
-  if (feature?.slug) revalidatePath(`/features/${feature.slug}`);
+  if (feature?.slug) revalidateAndNotify(`/features/${feature.slug}`);
   revalidatePath("/admin/features");
   revalidatePath("/features");
 }
@@ -149,7 +150,7 @@ export async function deleteFeature(id: string) {
   const { error } = await supabase.from("features").delete().eq("id", id);
   if (error) throw new Error(error.message);
 
-  if (feature?.slug) revalidatePath(`/features/${feature.slug}`);
+  if (feature?.slug) revalidateAndNotify(`/features/${feature.slug}`);
   revalidatePath("/admin/features");
   revalidatePath("/features");
   redirect("/admin/features");
@@ -180,7 +181,7 @@ export async function addFeatureGym(featureId: string, formData: FormData) {
   if (error) throw new Error(error.message);
 
   const { data: feature } = await supabase.from("features").select("slug").eq("id", featureId).single();
-  if (feature?.slug) revalidatePath(`/features/${feature.slug}`);
+  if (feature?.slug) revalidateAndNotify(`/features/${feature.slug}`);
   revalidatePath(`/admin/features/${featureId}/gyms`);
 }
 
@@ -190,7 +191,7 @@ export async function removeFeatureGym(featureId: string, rowId: string) {
   if (error) throw new Error(error.message);
 
   const { data: feature } = await supabase.from("features").select("slug").eq("id", featureId).single();
-  if (feature?.slug) revalidatePath(`/features/${feature.slug}`);
+  if (feature?.slug) revalidateAndNotify(`/features/${feature.slug}`);
   revalidatePath(`/admin/features/${featureId}/gyms`);
 }
 
@@ -208,6 +209,6 @@ export async function updateFeatureGym(featureId: string, rowId: string, formDat
   if (error) throw new Error(error.message);
 
   const { data: feature } = await supabase.from("features").select("slug").eq("id", featureId).single();
-  if (feature?.slug) revalidatePath(`/features/${feature.slug}`);
+  if (feature?.slug) revalidateAndNotify(`/features/${feature.slug}`);
   revalidatePath(`/admin/features/${featureId}/gyms`);
 }

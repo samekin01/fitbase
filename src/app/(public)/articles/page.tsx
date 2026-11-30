@@ -7,7 +7,7 @@ import { Breadcrumb } from "@/components/layout/Breadcrumb";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "コラム・記事一覧 | FitBase",
+  title: "コラム・記事一覧",
   description: "東海エリアのパーソナルジム選びに役立つコラム・記事一覧。",
   alternates: { canonical: "/articles/" },
 };

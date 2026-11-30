@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import type { Metadata } from "next";
+import { withoutSiteName } from "@/lib/seo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { GymListItem } from "@/components/gym/GymListItem";
@@ -31,7 +32,7 @@ export async function generateMetadata({
     .eq("status", "published")
     .single();
   if (!feature) return {};
-  const title = feature.seo_title ?? `${feature.title} | FitBase`;
+  const title = withoutSiteName(feature.seo_title) ?? feature.title;
   return {
     title,
     description: feature.meta_description,
