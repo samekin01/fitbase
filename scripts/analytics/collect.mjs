@@ -4,6 +4,7 @@
 //   node scripts/analytics/collect.mjs                 直近28日と、その前の28日を取得
 //   node scripts/analytics/collect.mjs --days 7        期間を変える
 //   node scripts/analytics/collect.mjs --out ../analytics
+//   node scripts/analytics/collect.mjs --index-only --inspect 100   URL 検査だけ（未調査・調査日が古い順に100件）
 //
 // 出力: <out>/snapshots/<YYYY-MM-DD>/ に ga4.json / gsc.json / heatmap.json / clarity.json / index.json / signals.json / meta.json
 //       <out>/index-status.json に URL ごとのインデックス状況を蓄積（毎回 --inspect 件ずつ追加調査）
@@ -42,7 +43,8 @@ const daysAgo = (n) => {
   return ymd(d);
 };
 const SNAP_DIR = path.join(OUT_ROOT, "snapshots", ymd(today));
-fs.mkdirSync(SNAP_DIR, { recursive: true });
+const INDEX_ONLY = Boolean(args["index-only"]); // URL 検査だけ行い index-status.json を更新する（スナップショットは作らない）
+if (!INDEX_ONLY) fs.mkdirSync(SNAP_DIR, { recursive: true });
 
 const warnings = [];
 
@@ -477,6 +479,17 @@ const settle = async (name, fn) => {
     return null;
   }
 };
+
+if (INDEX_ONLY) {
+  fs.mkdirSync(OUT_ROOT, { recursive: true });
+  const ix = await settle("インデックス状況", () => collectIndex(null));
+  if (ix) {
+    console.log(`今回調べた件数: ${ix.inspectedThisRun}（サイトマップ ${ix.sitemapUrlCount} 件）`);
+    console.log(Object.entries(ix.byType).map(([t, v]) => `${t} 登録 ${v.indexed} / 調査 ${v.checked} / 全 ${v.sitemapUrls}`).join("\n"));
+  }
+  if (warnings.length) console.log(`警告:\n- ${warnings.join("\n- ")}`);
+  process.exit(0);
+}
 
 const [ga, gs, hm, cl] = await Promise.all([
   settle("GA4", collectGa4),
