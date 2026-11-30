@@ -545,6 +545,12 @@ export type Database = {
         Row: {
           created_at: string
           duration_weeks: number | null
+          evidence: string | null
+          plan_type: string | null
+          session_minutes: number | null
+          source: string
+          source_url: string | null
+          tax_converted: boolean
           gym_id: string
           id: string
           monthly_equivalent: number | null
@@ -557,6 +563,12 @@ export type Database = {
         Insert: {
           created_at?: string
           duration_weeks?: number | null
+          evidence?: string | null
+          plan_type?: string | null
+          session_minutes?: number | null
+          source?: string
+          source_url?: string | null
+          tax_converted?: boolean
           gym_id: string
           id?: string
           monthly_equivalent?: number | null
@@ -569,6 +581,12 @@ export type Database = {
         Update: {
           created_at?: string
           duration_weeks?: number | null
+          evidence?: string | null
+          plan_type?: string | null
+          session_minutes?: number | null
+          source?: string
+          source_url?: string | null
+          tax_converted?: boolean
           gym_id?: string
           id?: string
           monthly_equivalent?: number | null
@@ -666,6 +684,12 @@ export type Database = {
         Row: {
           address: string | null
           admission_fee: number | null
+          gym_type: string | null
+          gym_type_evidence: string | null
+          price_checked_at: string | null
+          price_per_session_min: number | null
+          price_source_urls: string[] | null
+          price_status: string | null
           area_name: string | null
           canonical_url: string | null
           city_id: string | null
@@ -712,6 +736,12 @@ export type Database = {
         Insert: {
           address?: string | null
           admission_fee?: number | null
+          gym_type?: string | null
+          gym_type_evidence?: string | null
+          price_checked_at?: string | null
+          price_per_session_min?: number | null
+          price_source_urls?: string[] | null
+          price_status?: string | null
           area_name?: string | null
           canonical_url?: string | null
           city_id?: string | null
@@ -758,6 +788,12 @@ export type Database = {
         Update: {
           address?: string | null
           admission_fee?: number | null
+          gym_type?: string | null
+          gym_type_evidence?: string | null
+          price_checked_at?: string | null
+          price_per_session_min?: number | null
+          price_source_urls?: string[] | null
+          price_status?: string | null
           area_name?: string | null
           canonical_url?: string | null
           city_id?: string | null

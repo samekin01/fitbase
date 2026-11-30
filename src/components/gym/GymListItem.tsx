@@ -11,6 +11,7 @@ import {
   ChevronRightIcon,
   TrainIcon,
 } from "@/components/ui/Icons";
+import { GYM_TYPE_LABEL } from "@/lib/gym-type";
 
 export type GymSummary = {
   slug: string;
@@ -19,6 +20,7 @@ export type GymSummary = {
   area_name: string | null;
   monthly_fee_min: number | null;
   total_price_min: number | null;
+  gym_type?: string | null;
   has_trial: boolean;
   is_female_friendly: boolean;
   has_private_room: boolean;
@@ -92,9 +94,24 @@ export function GymListItem({ gym }: Props) {
           )}
         </div>
 
-        {/* 住所 */}
+        {/* 住所（種類ラベル付き） */}
         {locationText && (
           <div className="gym-list-item__location">
+            {gym.gym_type && GYM_TYPE_LABEL[gym.gym_type] && (
+              <span
+                style={{
+                  fontSize: "0.6875rem",
+                  lineHeight: 1.4,
+                  padding: "0 0.3125rem",
+                  border: "1px solid var(--color-gray-300, #D1D5DB)",
+                  color: "var(--color-gray-700)",
+                  flexShrink: 0,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {GYM_TYPE_LABEL[gym.gym_type]}
+              </span>
+            )}
             <MapPinIcon
               size={13}
               style={{ color: "var(--color-gray-400)", flexShrink: 0 }}

@@ -4,7 +4,7 @@ import { haversineMeters, metersToWalkMinutes } from "@/lib/geo";
 
 export const GYM_LIST_SELECT = `
   id, slug, name, address, area_name, latitude, longitude,
-  monthly_fee_min, total_price_min,
+  monthly_fee_min, total_price_min, gym_type,
   has_trial, is_female_friendly, has_private_room, has_nutrition_support, supports_contest, is_near_station,
   google_rating, google_review_count,
   gym_images(image_url),
@@ -32,6 +32,7 @@ export function toGymSummary(gym: any) {
     area_name: gym.area_name,
     monthly_fee_min: gym.monthly_fee_min,
     total_price_min: gym.total_price_min,
+    gym_type: gym.gym_type ?? null,
     has_trial: gym.has_trial,
     is_female_friendly: gym.is_female_friendly,
     has_private_room: gym.has_private_room,

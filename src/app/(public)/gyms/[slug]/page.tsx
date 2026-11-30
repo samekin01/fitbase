@@ -10,6 +10,7 @@ import { GymListItem } from "@/components/gym/GymListItem";
 import { GYM_LIST_SELECT, toGymSummary, nearestStationInfo } from "@/lib/gym-query";
 import { renderMarkdown, stripMarkdownToPlainText } from "@/lib/markdown";
 import { TrainIcon } from "@/components/ui/Icons";
+import { GYM_TYPE_LABEL } from "@/lib/gym-type";
 
 export const revalidate = 3600;
 
@@ -50,6 +51,19 @@ export async function generateMetadata({
   };
 }
 
+const PLAN_TYPE_LABEL: Record<string, string> = {
+  trial: "体験",
+  admission: "入会金",
+  single: "1回",
+  monthly: "月額",
+  course: "コース",
+  ticket: "回数券",
+};
+
+function weeksLabel(weeks: number) {
+  return weeks % 4 === 0 ? `${weeks / 4}か月` : `${weeks}週`;
+}
+
 export default async function GymDetailPage({
   params,
 }: {
@@ -67,6 +81,7 @@ export default async function GymDetailPage({
       description, recommended_points, target_users, trainer_info, facilities,
       has_nutrition_support, has_private_room, is_female_friendly, supports_contest, is_near_station,
       google_rating, google_review_count, updated_at,
+      gym_type, price_checked_at,
       prefecture_id, city_id, latitude, longitude,
       prefectures:prefectures(name, slug),
       cities:cities(name, slug),
@@ -221,6 +236,22 @@ export default async function GymDetailPage({
         {gym.name}
       </h1>
       <p style={{ fontSize: "0.875rem", color: "var(--color-gray-600)", marginBottom: "0.25rem" }}>
+        {gym.gym_type && GYM_TYPE_LABEL[gym.gym_type] && (
+          <span
+            style={{
+              display: "inline-block",
+              fontSize: "0.75rem",
+              lineHeight: 1.4,
+              padding: "0.0625rem 0.375rem",
+              marginRight: "0.5rem",
+              border: "1px solid var(--color-gray-300, #D1D5DB)",
+              color: "var(--color-gray-700)",
+              verticalAlign: "0.0625rem",
+            }}
+          >
+            {GYM_TYPE_LABEL[gym.gym_type]}
+          </span>
+        )}
         {[gym.area_name, gym.address].filter(Boolean).join(" / ")}
       </p>
       {nearestStation && (
@@ -379,31 +410,48 @@ export default async function GymDetailPage({
                 <table className="data-table">
                   <thead>
                     <tr>
+                      <th>種別</th>
                       <th>プラン名</th>
-                      <th>回数</th>
-                      <th>期間</th>
-                      <th>税込総額</th>
-                      <th>月額換算</th>
+                      <th>回数・期間</th>
+                      <th style={{ textAlign: "right" }}>料金（税込）</th>
                     </tr>
                   </thead>
                   <tbody>
                     {plans.map((plan: any) => (
                       <tr key={plan.id}>
+                        <td style={{ whiteSpace: "nowrap", color: "var(--color-gray-600)" }}>
+                          {PLAN_TYPE_LABEL[plan.plan_type] ?? "—"}
+                        </td>
                         <td style={{ fontWeight: 600 }}>{plan.name}</td>
-                        <td>{plan.sessions != null ? `${plan.sessions}回` : "—"}</td>
-                        <td>{plan.duration_weeks != null ? `${plan.duration_weeks}週` : "—"}</td>
-                        <td style={{ fontWeight: 700 }}>¥{plan.price.toLocaleString()}</td>
                         <td>
-                          {plan.monthly_equivalent != null
-                            ? `¥${plan.monthly_equivalent.toLocaleString()}`
-                            : "—"}
+                          {[
+                            plan.sessions != null ? `${plan.sessions}回` : null,
+                            plan.duration_weeks != null ? weeksLabel(plan.duration_weeks) : null,
+                            plan.session_minutes != null ? `1回${plan.session_minutes}分` : null,
+                          ]
+                            .filter(Boolean)
+                            .join("・") || "—"}
+                        </td>
+                        <td style={{ fontWeight: 700, textAlign: "right", whiteSpace: "nowrap" }}>
+                          {plan.price === 0 ? "無料" : `¥${plan.price.toLocaleString()}`}
+                          {plan.plan_type === "monthly" && plan.price > 0 && (
+                            <span style={{ fontWeight: 400, fontSize: "0.75rem" }}>／月</span>
+                          )}
+                          {plan.note === "税込・税抜の表記なし" && (
+                            <span style={{ fontWeight: 400, fontSize: "0.75rem", color: "var(--color-gray-500)" }}>※</span>
+                          )}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              {gym.admission_fee != null && (
+              <p style={{ fontSize: "0.75rem", color: "var(--color-gray-500)", marginTop: "0.5rem", lineHeight: 1.7 }}>
+                {gym.price_checked_at && <>{formatJaDate(gym.price_checked_at)}時点で公式サイトに掲載されている料金です。</>}
+                税抜表記の料金は税込に換算しています。※は公式サイトに税込・税抜の表記がない料金です。
+                キャンペーン等で変わる場合があるため、最新の料金は公式サイトでご確認ください。
+              </p>
+              {gym.admission_fee != null && !plans.some((p: any) => p.plan_type === "admission") && (
                 <p style={{ fontSize: "0.8125rem", color: "var(--color-gray-600)", marginTop: "0.5rem" }}>
                   ※ 入会金 ¥{gym.admission_fee.toLocaleString()} が別途かかる場合があります。
                 </p>
