@@ -7,7 +7,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin/", "/search"],
+        // ジムごとの申請フォーム（noindex）は Google の少ない巡回枠を使ってしまうため巡回対象から外す
+        disallow: ["/admin/", "/search", "/gyms/*/update-request", "/gyms/*/delete-request", "/gyms/*/claim"],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,
