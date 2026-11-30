@@ -55,6 +55,8 @@ export async function POST(req: NextRequest) {
       supabase
         .from("stations")
         .select("id, name, latitude, longitude")
+        // 駅データ（ekidata）から取り込んだ駅だけを使う（初期データの仮の駅は位置が実在の駅と合わない）
+        .like("slug", "sta-%")
         .not("latitude", "is", null)
         .not("longitude", "is", null)
         .range(from, to)

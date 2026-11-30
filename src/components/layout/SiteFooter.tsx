@@ -9,6 +9,7 @@ const FOOTER_COLS = [
       { label: "岐阜県のパーソナルジム", href: "/gifu/" },
       { label: "三重県のパーソナルジム", href: "/mie/" },
       { label: "静岡県のパーソナルジム", href: "/shizuoka/" },
+      { label: "駅から探す", href: "/station/" },
       { label: "ジムをすべて検索", href: "/search/" },
     ],
   },

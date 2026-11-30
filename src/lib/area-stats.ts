@@ -147,6 +147,17 @@ export const getCityStats = cache(async (cityId: string, cityName: string, prefS
   return { ...summarize(rows), breakdown: hasWards ? sortRows(wards) : [], breakdownLabel: hasWards ? "区" : null };
 });
 
+/** 指定したジムだけの集計（駅周辺など、市区町村で区切れないエリア用） */
+export async function getStatsForGymIds(ids: string[]): Promise<AreaStats> {
+  const supabase = createAdminClient();
+  const rows: Row[] = [];
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data } = await supabase.from("gyms").select(SELECT).in("id", ids.slice(i, i + 200));
+    rows.push(...((data ?? []) as unknown as Row[]));
+  }
+  return { ...summarize(rows), breakdown: [], breakdownLabel: null };
+}
+
 /** 区（政令市の行政区）の集計。住所から区を判定する */
 export const getWardStats = cache(async (cityId: string, cityName: string, wardName: string): Promise<AreaStats> => {
   const rows = (await fetchCityRows(cityId)).filter((r) => wardOf(r.address, cityName) === wardName);

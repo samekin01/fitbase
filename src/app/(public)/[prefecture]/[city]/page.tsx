@@ -10,6 +10,7 @@ import { GymListItem } from "@/components/gym/GymListItem";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { GYM_LIST_SELECT, toGymSummary } from "@/lib/gym-query";
 import { wardsOf } from "@/lib/wards";
+import { getStationPages } from "@/lib/station-pages";
 
 export const revalidate = 3600;
 
@@ -115,6 +116,7 @@ export default async function CityPage({
   const wardLinks = wardsOf(citySlug)
     .map((w) => ({ ...w, count: wardCounts.get(w.name) ?? 0 }))
     .filter((w) => w.count > 0);
+  const stationLinks = (await getStationPages()).filter((s) => s.prefSlug === prefSlug && s.citySlug === citySlug);
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://fitbase.jp";
   const breadcrumbLd = {
@@ -269,6 +271,43 @@ export default async function CityPage({
             現在ジム情報がありません。
           </p>
         </div>
+      )}
+
+      {/* 駅から探す（駅ページがある駅） */}
+      {stationLinks.length > 0 && (
+        <nav aria-label={`${city.name}の駅から探す`} style={{ marginTop: "1.5rem" }}>
+          <h2 style={{ fontSize: "0.9375rem", fontWeight: 700, color: "var(--color-gray-900)", margin: "0 0 0.5rem" }}>
+            駅から探す
+          </h2>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
+              backgroundColor: "var(--color-white)",
+              border: "1px solid var(--color-gray-200)",
+              borderRadius: "var(--radius-md)",
+              overflow: "hidden",
+            }}
+          >
+            {stationLinks.map((s) => (
+              <Link
+                key={s.slug}
+                href={`/station/${s.slug}/`}
+                style={{
+                  display: "block",
+                  backgroundColor: "var(--color-white)",
+                  padding: "0.5625rem 0.875rem",
+                  fontSize: "0.875rem",
+                  color: "#1558D6",
+                  textDecoration: "none",
+                }}
+              >
+                {s.label}
+                <span style={{ fontSize: "0.75rem", color: "var(--color-gray-500)", marginLeft: "0.25rem" }}>({s.gyms.length})</span>
+              </Link>
+            ))}
+          </div>
+        </nav>
       )}
 
       <AreaSummary areaName={city.name} stats={stats} searchQuery={searchQuery} />

@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import { wardsOf } from "@/lib/wards";
+import { getStationPages } from "@/lib/station-pages";
 
 // AI アシスタント向けのサイト概要（llms.txt 形式: https://llmstxt.org/ ）。
 // 主要ページへの道しるべとして、エリアごとの掲載件数とともに出力する。
@@ -48,6 +49,12 @@ export async function GET() {
       lines.push(`  - [${c.name}のパーソナルジム一覧](${SITE_URL}/${p.slug}/${c.slug}/): ${n}件`);
       for (const w of wardsOf(c.slug)) lines.push(`    - [${c.name}${w.name}のパーソナルジム一覧](${SITE_URL}/${p.slug}/${c.slug}/${w.slug}/)`);
     }
+  }
+
+  const stations = await getStationPages();
+  if (stations.length) {
+    lines.push("", "## 駅周辺のパーソナルジム一覧", "", `- [駅から探す（東海4県）](${SITE_URL}/station/): 駅から800m以内にジムが5件以上ある${stations.length}駅`);
+    for (const s of stations) lines.push(`  - [${s.label}周辺のパーソナルジム一覧](${SITE_URL}/station/${s.slug}/): ${s.gyms.length}件`);
   }
 
   const section = (title: string, base: string, rows: { title: string; slug: string }[] | null) => {

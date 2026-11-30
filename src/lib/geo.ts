@@ -8,6 +8,10 @@ export function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: 
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+/** 直線距離を実際の道のりに近づける係数（道は直線より長い） */
+export const ROUTE_FACTOR = 1.3;
+
+/** 直線距離から徒歩の目安（分）を出す。道のりを直線の1.3倍、分速80mとして計算する */
 export function metersToWalkMinutes(meters: number): number {
-  return Math.ceil(meters / 80);
+  return Math.max(1, Math.ceil((meters * ROUTE_FACTOR) / 80));
 }

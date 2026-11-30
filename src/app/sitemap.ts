@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchAllRows } from "@/lib/supabase/paginate";
 import { wardsOf } from "@/lib/wards";
+import { getStationPages } from "@/lib/station-pages";
 
 export const revalidate = 3600;
 
@@ -56,6 +57,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })),
     );
 
+  // 駅ページ（周辺にジムが一定数ある駅のみ）
+  const stationEntries: MetadataRoute.Sitemap = (await getStationPages()).map((s) => ({
+    url: `${siteUrl}/station/${s.slug}/`,
+    changeFrequency: "weekly" as const,
+    priority: 0.6,
+  }));
+
   const articleEntries: MetadataRoute.Sitemap = (articles ?? []).map((a: any) => ({
     url: `${siteUrl}/articles/${a.slug}/`,
     lastModified: a.updated_at ? new Date(a.updated_at) : new Date(),
@@ -83,6 +91,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/features/`, changeFrequency: "daily", priority: 0.6 },
     { url: `${siteUrl}/rankings/`, changeFrequency: "daily", priority: 0.6 },
     { url: `${siteUrl}/price/`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${siteUrl}/station/`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${siteUrl}/about/`, changeFrequency: "monthly", priority: 0.3 },
     { url: `${siteUrl}/policy/`, changeFrequency: "monthly", priority: 0.3 },
     { url: `${siteUrl}/privacy/`, changeFrequency: "yearly", priority: 0.1 },
@@ -90,6 +99,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...prefEntries,
     ...cityEntries,
     ...wardEntries,
+    ...stationEntries,
     ...gymEntries,
     ...articleEntries,
     ...featureEntries,

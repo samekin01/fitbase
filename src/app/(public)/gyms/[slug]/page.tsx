@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getStationPageSlugs } from "@/lib/station-pages";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -85,7 +86,7 @@ export default async function GymDetailPage({
       prefecture_id, city_id, latitude, longitude,
       prefectures:prefectures(name, slug),
       cities:cities(name, slug),
-      stations(name, latitude, longitude)
+      stations(name, slug, latitude, longitude)
     `)
     .eq("slug", slug)
     .eq("status", "published")
@@ -121,6 +122,8 @@ export default async function GymDetailPage({
   const pref = gym.prefectures as any;
   const city = gym.cities as any;
   const nearestStation = nearestStationInfo(gym);
+  const stationHref =
+    nearestStation && (await getStationPageSlugs()).has(nearestStation.slug) ? `/station/${nearestStation.slug}/` : null;
   const tags = gymTags?.map((gt: any) => gt.tags).filter(Boolean) ?? [];
 
   const relatedAreaFilter = gym.city_id
@@ -266,7 +269,14 @@ export default async function GymDetailPage({
           }}
         >
           <TrainIcon size={14} style={{ color: "var(--color-gray-400)", flexShrink: 0 }} />
-          {nearestStation.name}駅 徒歩{nearestStation.walkMinutes}分
+          {stationHref ? (
+            <Link href={stationHref} style={{ color: "#1558D6" }}>
+              {nearestStation.name}駅
+            </Link>
+          ) : (
+            `${nearestStation.name}駅`
+          )}{" "}
+          徒歩約{nearestStation.walkMinutes}分
         </p>
       )}
       {updatedLabel && (
@@ -537,6 +547,8 @@ export default async function GymDetailPage({
             {gym.website_url && (
               <a
                 href={gym.website_url}
+                data-track="gym_website_click"
+                data-track-gym={gym.slug}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-primary"
@@ -549,6 +561,8 @@ export default async function GymDetailPage({
             {gym.google_maps_url && (
               <a
                 href={gym.google_maps_url}
+                data-track="gym_map_click"
+                data-track-gym={gym.slug}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-secondary"
@@ -575,6 +589,8 @@ export default async function GymDetailPage({
               </p>
               <a
                 href={`tel:${gym.phone}`}
+                data-track="gym_phone_click"
+                data-track-gym={gym.slug}
                 style={{ fontSize: "1.0625rem", fontWeight: 700, color: "var(--color-gray-900)", textDecoration: "none" }}
               >
                 {gym.phone}

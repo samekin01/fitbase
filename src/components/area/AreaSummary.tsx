@@ -8,8 +8,8 @@ import { formatJaDate } from "@/lib/site";
 type Props = {
   areaName: string;
   stats: AreaStats;
-  /** 検索ページへの絞り込みリンク用（例: "pref=aichi&city=nagoya"） */
-  searchQuery: string;
+  /** 検索ページへの絞り込みリンク用（例: "pref=aichi&city=nagoya"）。検索で絞り込めないエリア（駅周辺など）は null */
+  searchQuery: string | null;
 };
 
 const box: React.CSSProperties = {
@@ -63,10 +63,10 @@ function breakdownSentence(areaName: string, s: AreaStats): string | null {
   return `${s.breakdownLabel}別では${top[0].name}が${top[0].count}件で最も多く、${rest}と続きます。`;
 }
 
-export function areaFaq(areaName: string, s: AreaStats, searchQuery: string) {
+export function areaFaq(areaName: string, s: AreaStats, searchQuery: string | null) {
   const f = Object.fromEntries(s.features.map((x) => [x.key, x])) as Record<string, AreaStats["features"][number]>;
   const breakdown = breakdownSentence(areaName, s);
-  const link = (param: string) => `/search/?${searchQuery}&${param}=1`;
+  const link = (param: string) => (searchQuery ? `/search/?${searchQuery}&${param}=1` : undefined);
   const price = priceSentence(areaName, s);
   return [
     {
@@ -102,7 +102,7 @@ export function areaFaq(areaName: string, s: AreaStats, searchQuery: string) {
   ];
 }
 
-export function areaFaqLd(areaName: string, s: AreaStats, searchQuery: string) {
+export function areaFaqLd(areaName: string, s: AreaStats, searchQuery: string | null) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -148,9 +148,13 @@ export function AreaSummary({ areaName, stats, searchQuery }: Props) {
               {stats.features.map((f) => (
                 <tr key={f.key}>
                   <td style={td}>
-                    <Link href={`/search/?${searchQuery}&${f.param}=1`} style={{ color: "#1558D6" }}>
-                      {f.label}
-                    </Link>
+                    {searchQuery ? (
+                      <Link href={`/search/?${searchQuery}&${f.param}=1`} style={{ color: "#1558D6" }}>
+                        {f.label}
+                      </Link>
+                    ) : (
+                      f.label
+                    )}
                   </td>
                   <td style={num}>{f.count.toLocaleString()}件</td>
                   <td style={num}>{f.pct}%</td>

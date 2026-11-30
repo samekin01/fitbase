@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getStationPageSlugs } from "@/lib/station-pages";
 import {
   MapPinIcon,
   StarIcon,
@@ -29,12 +30,19 @@ export type GymSummary = {
   google_rating: number | null;
   google_review_count: number | null;
   image_url?: string | null;
-  nearest_station?: { name: string; walkMinutes: number } | null;
+  nearest_station?: { name: string; slug?: string; walkMinutes: number } | null;
 };
 
-type Props = { gym: GymSummary };
+type Props = {
+  gym: GymSummary;
+  /** 駅ページなどで、最寄駅の代わりに表示するアクセス（例: 「栄駅から約350m（徒歩約6分）」） */
+  access?: string;
+};
 
-export function GymListItem({ gym }: Props) {
+export async function GymListItem({ gym, access }: Props) {
+  // 最寄駅に駅ページがあればリンクする
+  const stationSlug = gym.nearest_station?.slug;
+  const stationHref = !access && stationSlug && (await getStationPageSlugs()).has(stationSlug) ? `/station/${stationSlug}/` : null;
   const href = `/gyms/${gym.slug}/`;
   const locationText = [gym.area_name, gym.address].filter(Boolean).join("  /  ");
 
@@ -121,15 +129,26 @@ export function GymListItem({ gym }: Props) {
         )}
 
         {/* 最寄駅 */}
-        {gym.nearest_station && (
+        {(access || gym.nearest_station) && (
           <div className="gym-list-item__location">
             <TrainIcon
               size={13}
               style={{ color: "var(--color-gray-400)", flexShrink: 0 }}
             />
-            <span>
-              {gym.nearest_station.name}駅 徒歩{gym.nearest_station.walkMinutes}分
-            </span>
+            {access ? (
+              <span>{access}</span>
+            ) : (
+              <span>
+                {stationHref ? (
+                  <Link href={stationHref} style={{ color: "#1558D6" }}>
+                    {gym.nearest_station!.name}駅
+                  </Link>
+                ) : (
+                  `${gym.nearest_station!.name}駅`
+                )}{" "}
+                徒歩約{gym.nearest_station!.walkMinutes}分
+              </span>
+            )}
           </div>
         )}
 
