@@ -5,7 +5,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { HeroSearchCard } from "@/components/search/HeroSearchCard";
 import { GymListItem } from "@/components/gym/GymListItem";
 import { GYM_LIST_SELECT, toGymSummary } from "@/lib/gym-query";
-import { organizationLd, websiteLd } from "@/lib/site";
+import { formatJaDate, organizationLd, websiteLd } from "@/lib/site";
+import { getPriceReport } from "@/lib/area-stats";
 import {
   ChevronRightIcon,
   StarIcon,
@@ -186,6 +187,11 @@ export default async function TopPage() {
       .limit(10),
     supabase.from("prefectures").select("slug, name").order("sort_order"),
   ]);
+  const priceReport = await getPriceReport();
+  const priceAsOf = formatJaDate(priceReport.checkedAt);
+  const prefMonthly = priceReport.prefectures
+    .map((p) => ({ ...p, m: p.prices.items.find((x) => x.key === "monthly_fee_min") }))
+    .filter((p) => p.m);
 
   return (
     <div>
@@ -602,6 +608,79 @@ export default async function TopPage() {
           </div>
         </div>
       </section>
+
+      {/* ════════════════════════════════════════
+          料金相場（白）
+      ════════════════════════════════════════ */}
+      {priceReport.overall.items.length > 0 && (
+        <section
+          style={{
+            backgroundColor: "#FFFFFF",
+            borderBottom: "1px solid #E5E7EB",
+            padding: "2.5rem 0",
+          }}
+        >
+          <div className="container">
+            <SectionHeading title="東海4県の料金相場" href="/price/" hrefLabel="県別・市別を見る" />
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+                gap: "1px",
+                backgroundColor: "#E5E7EB",
+                border: "1px solid #E5E7EB",
+                borderRadius: "6px",
+                overflow: "hidden",
+              }}
+            >
+              {priceReport.overall.items.map((x) => (
+                <div key={x.key} style={{ backgroundColor: "#FFFFFF", padding: "1rem 1.125rem" }}>
+                  <p style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "0.5rem", margin: "0 0 0.25rem" }}>
+                    <span style={{ fontSize: "0.8125rem", fontWeight: 700, color: "#374151" }}>{x.label}</span>
+                    <span style={{ fontSize: "0.6875rem", color: "#6B7280", flexShrink: 0 }}>中央値</span>
+                  </p>
+                  <p style={{ margin: 0, lineHeight: 1.2, whiteSpace: "nowrap" }}>
+                    <span style={{ fontSize: "clamp(1.25rem, 5.5vw, 1.5rem)", fontWeight: 800, color: "#C2410C", letterSpacing: "-0.02em" }}>
+                      {x.median.toLocaleString()}
+                    </span>
+                    <span style={{ fontSize: "0.875rem", fontWeight: 700, color: "#C2410C", marginLeft: "0.125rem" }}>円</span>
+                  </p>
+                  <p style={{ fontSize: "0.75rem", color: "#6B7280", margin: "0.375rem 0 0", lineHeight: 1.5 }}>
+                    半数が{x.q1 === 0 ? "無料" : `${x.q1.toLocaleString()}円`}〜{x.q3.toLocaleString()}円（{x.n}件）
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {prefMonthly.length > 0 && (
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  gap: "0.375rem 1.25rem",
+                  marginTop: "0.875rem",
+                  fontSize: "0.8125rem",
+                  color: "#374151",
+                }}
+              >
+                <span style={{ fontWeight: 700 }}>県別の月額</span>
+                {prefMonthly.map((p) => (
+                  <Link key={p.href} href={p.href} style={{ color: "#1558D6", textDecoration: "none" }}>
+                    {p.name} <span style={{ fontWeight: 700 }}>{p.m!.median.toLocaleString()}円</span>
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            <p style={{ fontSize: "0.75rem", color: "#6B7280", margin: "0.75rem 0 0", lineHeight: 1.7 }}>
+              公式サイトの料金表から確認したパーソナルジムの料金を集計した中央値です（税込{priceAsOf ? `、${priceAsOf}時点` : ""}）。
+              月額・短期コースは各ジムで最も安いプランを1件として数えています。
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* ════════════════════════════════════════
           新着ジム（白）
