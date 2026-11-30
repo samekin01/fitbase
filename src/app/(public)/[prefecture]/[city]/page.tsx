@@ -3,6 +3,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { withoutSiteName } from "@/lib/seo";
 import { WEBSITE_ID, formatJaDate, isoDate } from "@/lib/site";
+import { getCityStats, areaMetaDescription } from "@/lib/area-stats";
+import { AreaSummary, areaFaqLd } from "@/components/area/AreaSummary";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { GymListItem } from "@/components/gym/GymListItem";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
@@ -30,18 +32,19 @@ export async function generateMetadata({
   const supabase = createAdminClient();
   const { data: city } = await supabase
     .from("cities")
-    .select("name, seo_title, meta_description, prefectures(name, slug)")
+    .select("id, name, seo_title, meta_description, prefectures(name, slug)")
     .eq("slug", citySlug)
     .single();
   if (!city || (city.prefectures as any)?.slug !== prefSlug) return {};
   const title = withoutSiteName(city.seo_title) ?? `${city.name}のパーソナルジム一覧`;
+  const description = areaMetaDescription(city.name, await getCityStats(city.id, city.name), city.meta_description);
   return {
     title,
-    description: city.meta_description,
+    description,
     alternates: { canonical: `/${prefSlug}/${citySlug}/` },
     openGraph: {
       title,
-      description: city.meta_description ?? undefined,
+      description,
       url: `/${prefSlug}/${citySlug}/`,
       type: "website",
     },
@@ -105,6 +108,8 @@ export default async function CityPage({
   ]);
 
   const totalCount = count ?? 0;
+  const stats = await getCityStats(city.id, city.name);
+  const searchQuery = `pref=${prefSlug}&city=${citySlug}`;
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://fitbase.jp";
   const breadcrumbLd = {
@@ -151,6 +156,12 @@ export default async function CityPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(listLd) }}
       />
+      {stats.total > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(areaFaqLd(city.name, stats, searchQuery)) }}
+        />
+      )}
       <Breadcrumb
         items={[
           { label: "トップ", href: "/" },
@@ -217,6 +228,8 @@ export default async function CityPage({
           </p>
         </div>
       )}
+
+      <AreaSummary areaName={city.name} stats={stats} searchQuery={searchQuery} />
 
       {((features && features.length > 0) || (rankings && rankings.length > 0)) && (
         <section style={{ marginTop: "2.5rem" }}>

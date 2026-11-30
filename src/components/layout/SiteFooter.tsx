@@ -24,10 +24,10 @@ const FOOTER_COLS = [
     title: "条件で探す",
     links: [
       { label: "安いジムを探す", href: "/search/?sort=price_asc" },
-      { label: "女性向けジム", href: "/search/?tag=female-friendly" },
-      { label: "完全個室ジム", href: "/search/?tag=private-room" },
-      { label: "体験あり", href: "/search/?tag=trial" },
-      { label: "コンテスト対応", href: "/search/?tag=contest" },
+      { label: "女性向けジム", href: "/search/?female=1" },
+      { label: "完全個室ジム", href: "/search/?private=1" },
+      { label: "体験あり", href: "/search/?trial=1" },
+      { label: "コンテスト対応", href: "/search/?contest=1" },
     ],
   },
   {

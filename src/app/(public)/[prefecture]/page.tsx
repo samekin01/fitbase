@@ -3,6 +3,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { withoutSiteName } from "@/lib/seo";
 import { WEBSITE_ID, formatJaDate, isoDate } from "@/lib/site";
+import { getPrefectureStats, areaMetaDescription } from "@/lib/area-stats";
+import { AreaSummary, areaFaqLd } from "@/components/area/AreaSummary";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { GymListItem } from "@/components/gym/GymListItem";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
@@ -25,18 +27,19 @@ export async function generateMetadata({
   const supabase = createAdminClient();
   const { data: pref } = await supabase
     .from("prefectures")
-    .select("name, seo_title, meta_description")
+    .select("id, name, seo_title, meta_description")
     .eq("slug", slug)
     .single();
   if (!pref) return {};
   const title = withoutSiteName(pref.seo_title) ?? `${pref.name}のパーソナルジム一覧`;
+  const description = areaMetaDescription(pref.name, await getPrefectureStats(pref.id, slug), pref.meta_description);
   return {
     title,
-    description: pref.meta_description,
+    description,
     alternates: { canonical: `/${slug}/` },
     openGraph: {
       title,
-      description: pref.meta_description ?? undefined,
+      description,
       url: `/${slug}/`,
       type: "website",
     },
@@ -96,6 +99,8 @@ export default async function PrefecturePage({
   ]);
 
   const totalCount = count ?? 0;
+  const stats = await getPrefectureStats(pref.id, slug);
+  const searchQuery = `pref=${slug}`;
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://fitbase.jp";
   const breadcrumbLd = {
@@ -141,6 +146,12 @@ export default async function PrefecturePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(listLd) }}
       />
+      {stats.total > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(areaFaqLd(pref.name, stats, searchQuery)) }}
+        />
+      )}
       <Breadcrumb
         items={[
           { label: "トップ", href: "/" },
@@ -253,6 +264,8 @@ export default async function PrefecturePage({
           </p>
         </div>
       )}
+
+      <AreaSummary areaName={pref.name} stats={stats} searchQuery={searchQuery} />
 
       {((features && features.length > 0) || (rankings && rankings.length > 0)) && (
         <section style={{ marginTop: "2.5rem" }}>

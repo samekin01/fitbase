@@ -55,12 +55,12 @@ const PREF_DATA = [
 
 const CONDITION_ITEMS = [
   { icon: CurrencyYenIcon, label: "料金が安いジム", href: "/search/?sort=price_asc" },
-  { icon: UsersIcon, label: "女性向け・女性専用", href: "/search/?tag=female-friendly" },
-  { icon: LockClosedIcon, label: "完全個室トレーニング", href: "/search/?tag=private-room" },
-  { icon: ClipboardListIcon, label: "食事指導・栄養管理あり", href: "/search/?tag=nutrition" },
-  { icon: TrophyIcon, label: "コンテスト・大会対応", href: "/search/?tag=contest" },
-  { icon: TrainIcon, label: "駅近（徒歩5分以内）", href: "/search/?tag=near-station" },
-  { icon: CalendarIcon, label: "体験レッスンあり", href: "/search/?tag=trial" },
+  { icon: UsersIcon, label: "女性向け・女性専用", href: "/search/?female=1" },
+  { icon: LockClosedIcon, label: "完全個室トレーニング", href: "/search/?private=1" },
+  { icon: ClipboardListIcon, label: "食事指導・栄養管理あり", href: "/search/?nutrition=1" },
+  { icon: TrophyIcon, label: "コンテスト・大会対応", href: "/search/?contest=1" },
+  { icon: TrainIcon, label: "駅近（徒歩5分以内）", href: "/search/?station=1" },
+  { icon: CalendarIcon, label: "体験レッスンあり", href: "/search/?trial=1" },
   { icon: SparklesIcon, label: "評価・口コミが高い", href: "/search/?sort=rating" },
 ];
 

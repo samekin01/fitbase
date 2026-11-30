@@ -90,12 +90,12 @@ const PREF_DATA = [
 
 const FEATURE_ITEMS = [
   { icon: CurrencyYenIcon, label: "料金が安いジム", href: "/search/?sort=price_asc", color: "#B45309", bg: "#FEF3C7" },
-  { icon: UsersIcon, label: "女性向け・女性専用", href: "/search/?tag=female-friendly", color: "#DB2777", bg: "#FCE7F3" },
-  { icon: LockClosedIcon, label: "完全個室トレーニング", href: "/search/?tag=private-room", color: "#6D28D9", bg: "#EDE9FE" },
-  { icon: ClipboardListIcon, label: "食事指導・栄養管理", href: "/search/?tag=nutrition", color: "#047857", bg: "#D1FAE5" },
-  { icon: TrophyIcon, label: "コンテスト・大会対応", href: "/search/?tag=contest", color: "#92400E", bg: "#FEF3C7" },
-  { icon: TrainIcon, label: "駅近（徒歩5分以内）", href: "/search/?tag=near-station", color: "#0369A1", bg: "#E0F2FE" },
-  { icon: CalendarIcon, label: "体験レッスンあり", href: "/search/?tag=trial", color: "#15803D", bg: "#DCFCE7" },
+  { icon: UsersIcon, label: "女性向け・女性専用", href: "/search/?female=1", color: "#DB2777", bg: "#FCE7F3" },
+  { icon: LockClosedIcon, label: "完全個室トレーニング", href: "/search/?private=1", color: "#6D28D9", bg: "#EDE9FE" },
+  { icon: ClipboardListIcon, label: "食事指導・栄養管理", href: "/search/?nutrition=1", color: "#047857", bg: "#D1FAE5" },
+  { icon: TrophyIcon, label: "コンテスト・大会対応", href: "/search/?contest=1", color: "#92400E", bg: "#FEF3C7" },
+  { icon: TrainIcon, label: "駅近（徒歩5分以内）", href: "/search/?station=1", color: "#0369A1", bg: "#E0F2FE" },
+  { icon: CalendarIcon, label: "体験レッスンあり", href: "/search/?trial=1", color: "#15803D", bg: "#DCFCE7" },
   { icon: SparklesIcon, label: "評価・口コミが高い", href: "/search/?sort=rating", color: "#7C3AED", bg: "#F3E8FF" },
 ];
 
