@@ -219,10 +219,6 @@ export default async function WardPage({ params }: { params: Promise<Params> }) 
               padding: "0.625rem 0.875rem",
               fontSize: "0.875rem",
               textDecoration: "none",
-              borderRight: "1px solid var(--color-gray-200)",
-              borderBottom: "1px solid var(--color-gray-200)",
-              marginRight: "-1px",
-              marginBottom: "-1px",
             };
             return current || w.count === 0 ? (
               <span key={w.slug} style={{ ...cell, color: "var(--color-gray-900)", fontWeight: current ? 700 : 400 }}>
