@@ -120,6 +120,16 @@ export default async function GymDetailPage({
     renderMarkdown(gym.facilities),
   ]);
 
+  // 体験料金の表示。料金表に体験プランが複数あり料金が違うとき（例: 先着は無料、それ以降は有料）は幅で出す
+  const yen = (n: number) => (n === 0 ? "無料" : `¥${n.toLocaleString()}`);
+  const trialPrices = (plans ?? []).filter((p: any) => p.plan_type === "trial" && p.price != null).map((p: any) => p.price as number);
+  const trialPriceText =
+    trialPrices.length > 1 && Math.min(...trialPrices) !== Math.max(...trialPrices)
+      ? `${yen(Math.min(...trialPrices))}〜${yen(Math.max(...trialPrices))}`
+      : gym.trial_fee != null
+        ? yen(gym.trial_fee)
+        : null;
+
   const coverImage = images?.[0] ?? null;
   const otherImages = images?.filter((i: any) => i.id !== coverImage?.id) ?? [];
   const pref = gym.prefectures as any;
@@ -518,7 +528,7 @@ export default async function GymDetailPage({
                 {[
                   { label: "住所", value: gym.address },
                   { label: "電話", value: gym.phone },
-                  { label: "体験レッスン", value: gym.has_trial ? (gym.trial_fee != null ? `あり（¥${gym.trial_fee.toLocaleString()}）` : "あり") : "なし" },
+                  { label: "体験レッスン", value: gym.has_trial ? (trialPriceText ? `あり（${trialPriceText}）` : "あり") : "なし" },
                   { label: "入会金", value: gym.admission_fee != null ? `¥${gym.admission_fee.toLocaleString()}` : null },
                 ].filter((r) => r.value != null).map((row) => (
                   <tr key={row.label} style={{ borderBottom: "1px solid var(--color-gray-200)" }}>
@@ -575,7 +585,7 @@ export default async function GymDetailPage({
             {gym.has_trial && (
               <p style={{ fontSize: "0.8125rem", color: "var(--color-success)", fontWeight: 600, marginBottom: "0.75rem" }}>
                 体験レッスンあり
-                {gym.trial_fee != null ? `（¥${gym.trial_fee.toLocaleString()}）` : ""}
+                {trialPriceText ? `（${trialPriceText}）` : ""}
               </p>
             )}
 
