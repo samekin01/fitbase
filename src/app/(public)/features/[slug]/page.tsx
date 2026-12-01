@@ -72,7 +72,7 @@ export default async function FeatureDetailPage({
       gyms(
         id, slug, name, status, address, area_name,
         monthly_fee_min, total_price_min,
-        has_trial, is_female_friendly, has_private_room, has_nutrition_support, supports_contest, is_near_station,
+        has_trial, trial_fee, is_female_friendly, has_private_room, has_nutrition_support, supports_contest, is_near_station,
         google_rating, google_review_count,
         gym_images(image_url, is_cover)
       )

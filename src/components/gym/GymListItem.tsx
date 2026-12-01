@@ -23,6 +23,8 @@ export type GymSummary = {
   total_price_min: number | null;
   gym_type?: string | null;
   has_trial: boolean;
+  /** 体験料金。0 は無料体験、null は不明 */
+  trial_fee?: number | null;
   is_female_friendly: boolean;
   has_private_room: boolean;
   has_nutrition_support: boolean;
@@ -45,6 +47,10 @@ export async function GymListItem({ gym, access }: Props) {
   const stationHref = !access && stationSlug && (await getStationPageSlugs()).has(stationSlug) ? `/station/${stationSlug}/` : null;
   const href = `/gyms/${gym.slug}/`;
   const locationText = [gym.area_name, gym.address].filter(Boolean).join("  /  ");
+
+  // 「無料」は料金データで体験料金 0 円と確認できたときだけ。has_trial は体験レッスンの有無で、無料かどうかは表さない
+  const trialLabel =
+    gym.trial_fee === 0 ? "無料体験あり" : gym.has_trial || (gym.trial_fee ?? 0) > 0 ? "体験あり" : null;
 
   const featureTags: { icon: React.ReactNode; label: string }[] = [];
   if (gym.is_female_friendly)
@@ -176,10 +182,10 @@ export async function GymListItem({ gym, access }: Props) {
             )}
           </div>
 
-          {gym.has_trial && (
+          {trialLabel && (
             <span className="gym-list-item__trial">
               <CheckCircleIcon size={12} />
-              無料体験あり
+              {trialLabel}
             </span>
           )}
         </div>
