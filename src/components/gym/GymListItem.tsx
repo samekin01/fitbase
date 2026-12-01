@@ -39,9 +39,11 @@ type Props = {
   gym: GymSummary;
   /** 駅ページなどで、最寄駅の代わりに表示するアクセス（例: 「栄駅から約350m（徒歩約6分）」） */
   access?: string;
+  /** ランキングなど、すぐ上の見出しにジム名を出しているときはカード内のジム名を省く */
+  hideName?: boolean;
 };
 
-export async function GymListItem({ gym, access }: Props) {
+export async function GymListItem({ gym, access, hideName }: Props) {
   // 最寄駅に駅ページがあればリンクする
   const stationSlug = gym.nearest_station?.slug;
   const stationHref = !access && stationSlug && (await getStationPageSlugs()).has(stationSlug) ? `/station/${stationSlug}/` : null;
@@ -86,9 +88,11 @@ export async function GymListItem({ gym, access }: Props) {
       <div className="gym-list-item__body">
         {/* ジム名 + 評価 */}
         <div className="gym-list-item__header">
-          <Link href={href} className="gym-list-item__name">
-            {gym.name}
-          </Link>
+          {!hideName && (
+            <Link href={href} className="gym-list-item__name">
+              {gym.name}
+            </Link>
+          )}
 
           {gym.google_rating != null && (
             <div className="gym-list-item__rating">

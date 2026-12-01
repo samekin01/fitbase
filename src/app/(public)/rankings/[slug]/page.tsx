@@ -8,8 +8,15 @@ import { GymListItem } from "@/components/gym/GymListItem";
 import { TocBox } from "@/components/content/TocBox";
 import { renderMarkdown } from "@/lib/markdown";
 import { toGymSummary } from "@/lib/gym-query";
+import { personalMonthlyMinByGym, type MonthlyPlan } from "@/lib/personal-price";
 
 export const revalidate = 3600;
+
+function trialText(fee: number | null, hasTrial: boolean) {
+  if (fee === 0) return "無料";
+  if (fee != null && fee > 0) return `¥${fee.toLocaleString()}`;
+  return hasTrial ? "あり" : "-";
+}
 
 function rankTier(rank: number) {
   if (rank === 1) return { border: "#F2C94C", bg: "#FFFBEA", badgeBg: "#F2C94C", badgeText: "#5C4400", label: "総合1位" };
@@ -83,11 +90,26 @@ export default async function RankingDetailPage({
       )
     `)
     .eq("ranking_id", ranking.id)
-    .order("rank", { ascending: false });
+    .order("rank", { ascending: true });
 
   const gymRows = (rows ?? []).filter((r: any) => r.gyms?.status === "published");
-  const top3 = [...gymRows].filter((r: any) => r.rank <= 3).sort((a: any, b: any) => a.rank - b.rank);
-  const ascRows = [...gymRows].sort((a: any, b: any) => a.rank - b.rank);
+
+  // 順位はパーソナルの月額で決めているので、カードと比較表の月額も同じ基準にそろえる
+  // （gyms.monthly_fee_min はグループ・セルフなどの料金も含む最安値）。パーソナルの月額プランが無いジムは従来の値
+  const { data: plans } = gymRows.length
+    ? await supabase
+        .from("gym_plans")
+        .select("gym_id, name, price, sessions, plan_type")
+        .eq("plan_type", "monthly")
+        .in("gym_id", gymRows.map((r: any) => r.gyms.id))
+    : { data: [] };
+  const personalMonthly = personalMonthlyMinByGym((plans ?? []) as MonthlyPlan[]);
+  const summaries = new Map(
+    gymRows.map((r: any) => {
+      const g = toGymSummary(r.gyms);
+      return [r.gyms.id, { ...g, monthly_fee_min: personalMonthly.get(r.gyms.id) ?? g.monthly_fee_min }];
+    }),
+  );
 
   const { data: related } = await supabase
     .from("rankings")
@@ -157,7 +179,7 @@ export default async function RankingDetailPage({
           alt={ranking.title}
           width={1280}
           height={720}
-          style={{ width: "100%", height: "auto", borderRadius: "var(--radius-md)", marginBottom: "1.5rem" }}
+          style={{ width: "100%", height: "auto", maxHeight: 280, objectFit: "cover", borderRadius: "var(--radius-md)", marginBottom: "1.25rem" }}
           unoptimized
           priority
         />
@@ -173,58 +195,56 @@ export default async function RankingDetailPage({
       {gymRows.length > 0 && (
         <section style={{ marginBottom: "2.5rem" }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem", marginBottom: "1rem" }}>
-            <h2 className="section-title" style={{ marginBottom: 0 }}>ランキング</h2>
+            <h2 className="section-title" style={{ marginBottom: 0 }}>ランキング一覧</h2>
             <span style={{ fontSize: "0.8125rem", color: "var(--color-gray-500)" }}>
-              全{gymRows.length}件・{gymRows.length}位から1位まで紹介
+              全{gymRows.length}件
             </span>
           </div>
 
-          {top3.length > 0 && (
-            <div className="ranking-podium">
-              {top3.map((r: any) => {
-                const g = toGymSummary(r.gyms);
+          <table className="ranking-compare">
+            <thead>
+              <tr>
+                <th className="ranking-compare__rank">順位</th>
+                <th>ジム名</th>
+                <th>口コミ評価</th>
+                <th>月額</th>
+                <th>体験</th>
+              </tr>
+            </thead>
+            <tbody>
+              {gymRows.map((r: any) => {
+                const g = summaries.get(r.gyms.id)!;
                 const tier = rankTier(r.rank);
                 return (
-                  <a key={r.gyms.id} href={`#rank-${r.rank}`} className={`ranking-podium__item ranking-podium__item--${r.rank}`}>
-                    <span className="ranking-podium__badge" style={{ backgroundColor: tier.badgeBg, color: tier.badgeText }}>
-                      {r.rank}
-                    </span>
-                    <div className="ranking-podium__image-wrap">
-                      {g.image_url ? (
-                        <Image src={g.image_url} alt={g.name} width={160} height={120} className="ranking-podium__image" unoptimized />
-                      ) : (
-                        <div className="gym-list-item__no-image" style={{ width: "100%", height: "100%" }}>
-                          <span>写真なし</span>
-                        </div>
-                      )}
-                    </div>
-                    <div className="ranking-podium__name">{g.name}</div>
-                    <div className="ranking-podium__price">
-                      月額{" "}
-                      {g.monthly_fee_min != null ? (
+                  <tr key={r.gyms.id}>
+                    <td className="ranking-compare__rank">
+                      <span style={{ backgroundColor: tier.badgeBg, color: tier.badgeText }}>{r.rank}</span>
+                    </td>
+                    <td className="ranking-compare__name">
+                      <a href={`#rank-${r.rank}`}>{g.name}</a>
+                    </td>
+                    <td className="ranking-compare__num">
+                      {g.google_rating != null ? (
                         <>
-                          <strong>¥{g.monthly_fee_min.toLocaleString()}</strong>〜
+                          {g.google_rating.toFixed(1)}
+                          {g.google_review_count != null && <small>（{g.google_review_count.toLocaleString()}件）</small>}
                         </>
                       ) : (
-                        "要問合せ"
+                        "-"
                       )}
-                    </div>
-                  </a>
+                    </td>
+                    <td className="ranking-compare__price">
+                      {g.monthly_fee_min != null ? `¥${g.monthly_fee_min.toLocaleString()}〜` : "要問合せ"}
+                    </td>
+                    <td className="ranking-compare__num">{trialText(g.trial_fee, g.has_trial)}</td>
+                  </tr>
                 );
               })}
-            </div>
-          )}
-
-          {ascRows.length > 1 && (
-            <div className="ranking-jumpnav">
-              {ascRows.map((r: any) => (
-                <a key={r.gyms.id} href={`#rank-${r.rank}`} className="ranking-jumpnav__item">
-                  <span className="ranking-jumpnav__rank">{r.rank}</span>
-                  {r.gyms.name}
-                </a>
-              ))}
-            </div>
-          )}
+            </tbody>
+          </table>
+          <p className="ranking-compare__note">
+            月額はパーソナルトレーニングの月額プランの最安値（税込）です。体験の「無料」は体験料金が0円のジムで、無料カウンセリングだけのジムは含みません。順位の決め方は<a href="#このランキングの順位のつけ方">このランキングの順位のつけ方</a>をご覧ください。
+          </p>
 
           <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
             {gymRows.map((r: any) => {
@@ -240,7 +260,9 @@ export default async function RankingDetailPage({
                     <span className="ranking-entry__rank" style={{ backgroundColor: tier.badgeBg, color: tier.badgeText }}>
                       {r.rank}
                     </span>
-                    <h3 className="ranking-entry__name">{r.gyms.name}</h3>
+                    <h3 className="ranking-entry__name">
+                      <a href={`/gyms/${r.gyms.slug}/`}>{r.gyms.name}</a>
+                    </h3>
                     {tier.label && (
                       <span className="badge ranking-entry__tier-badge" style={{ backgroundColor: tier.badgeBg, color: tier.badgeText }}>
                         {tier.label}
@@ -253,7 +275,7 @@ export default async function RankingDetailPage({
                       <p className="ranking-entry__reason">{r.reason}</p>
                     </>
                   )}
-                  <GymListItem gym={toGymSummary(r.gyms)} />
+                  <GymListItem gym={summaries.get(r.gyms.id)!} hideName />
                 </div>
               );
             })}
