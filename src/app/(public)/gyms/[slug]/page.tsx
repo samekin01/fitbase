@@ -14,6 +14,7 @@ import { TrainIcon } from "@/components/ui/Icons";
 import { GYM_TYPE_LABEL } from "@/lib/gym-type";
 import { getAreaPriceBenchmarks } from "@/lib/area-stats";
 import { GymPriceComparison } from "@/components/gym/GymPriceComparison";
+import { getSimilarGyms } from "@/lib/similar-gyms";
 
 export const revalidate = 3600;
 
@@ -128,14 +129,17 @@ export default async function GymDetailPage({
     nearestStation && (await getStationPageSlugs()).has(nearestStation.slug) ? `/station/${nearestStation.slug}/` : null;
   const tags = gymTags?.map((gt: any) => gt.tags).filter(Boolean) ?? [];
 
-  const relatedAreaFilter = gym.city_id
-    ? supabase.from("gyms").select(GYM_LIST_SELECT).eq("status", "published").eq("city_id", gym.city_id).neq("id", gym.id).limit(4)
-    : gym.prefecture_id
-      ? supabase.from("gyms").select(GYM_LIST_SELECT).eq("status", "published").eq("prefecture_id", gym.prefecture_id).neq("id", gym.id).limit(4)
-      : null;
+  // 同じ市区町村（無ければ県）から、種類・距離・特徴・料金が近いジムを選ぶ
+  const loadSimilarGyms = async () => {
+    const similar = await getSimilarGyms(gym as any);
+    if (similar.length === 0) return [];
+    const { data } = await supabase.from("gyms").select(GYM_LIST_SELECT).in("id", similar.map((x) => x.id));
+    const byId = new Map((data ?? []).map((g: any) => [g.id, g]));
+    return similar.filter((x) => byId.has(x.id)).map((x) => ({ ...x, gym: byId.get(x.id) }));
+  };
 
-  const [{ data: relatedGyms }, { data: featureRows }, { data: rankingRows }, priceBenchmarks] = await Promise.all([
-    relatedAreaFilter ?? Promise.resolve({ data: [] as any[] }),
+  const [similarGyms, { data: featureRows }, { data: rankingRows }, priceBenchmarks] = await Promise.all([
+    loadSimilarGyms(),
     supabase.from("feature_gyms").select("features(title, slug, status)").eq("gym_id", gym.id),
     supabase.from("ranking_gyms").select("rank, rankings(title, slug, status)").eq("gym_id", gym.id),
     // 料金相場との比較はパーソナルジムだけ（相場がパーソナルジムの料金から算出されているため）
@@ -671,12 +675,26 @@ export default async function GymDetailPage({
         </section>
       )}
 
-      {relatedGyms && relatedGyms.length > 0 && (
-        <section style={{ marginTop: "2.5rem" }}>
-          <h2 className="section-title">近くのパーソナルジム</h2>
+      {similarGyms.length > 0 && (
+        <section style={{ marginTop: "2.5rem" }} aria-labelledby="similar-gyms-heading">
+          <h2 id="similar-gyms-heading" className="section-title">
+            {gym.name}と条件の近いジム
+          </h2>
+          <p style={{ fontSize: "0.8125rem", color: "var(--color-gray-600)", margin: "0 0 0.75rem", lineHeight: 1.7 }}>
+            {city?.name ?? pref?.name ?? "同じエリア"}に掲載中のジムから、ジムの種類・距離・特徴・月額が近い順に選んでいます。
+          </p>
           <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-            {relatedGyms.map((g: any) => (
-              <GymListItem key={g.id} gym={toGymSummary(g)} />
+            {similarGyms.map(({ gym: g, reasons, distanceLabel }) => (
+              <div key={g.id}>
+                {(distanceLabel || reasons.length > 0) && (
+                  <p style={{ fontSize: "0.75rem", color: "var(--color-gray-600)", margin: "0 0 0.25rem" }}>
+                    {distanceLabel && <>このジムから{distanceLabel}</>}
+                    {distanceLabel && reasons.length > 0 && "　"}
+                    {reasons.length > 0 && <>共通点: {reasons.join("・")}</>}
+                  </p>
+                )}
+                <GymListItem gym={toGymSummary(g)} />
+              </div>
             ))}
           </div>
         </section>
