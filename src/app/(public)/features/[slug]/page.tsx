@@ -164,7 +164,7 @@ export default async function FeatureDetailPage({
           alt={feature.title}
           width={1280}
           height={720}
-          style={{ width: "100%", height: "auto", borderRadius: "var(--radius-md)", marginBottom: "1.5rem" }}
+          style={{ width: "100%", height: "auto", maxHeight: 360, objectFit: "cover", borderRadius: "var(--radius-md)", marginBottom: "1.5rem" }}
           unoptimized
           priority
         />
