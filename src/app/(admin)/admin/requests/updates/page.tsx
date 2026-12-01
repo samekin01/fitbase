@@ -16,7 +16,7 @@ export default async function UpdateRequestsPage() {
   const supabase = createAdminClient();
   const { data: requests } = await supabase
     .from("gym_update_requests")
-    .select("id, status, created_at, gyms(name), name, email, content")
+    .select("id, status, created_at, gyms(name), requester_name, email, message, attachment_url")
     .order("created_at", { ascending: false })
     .limit(50);
 
@@ -58,7 +58,7 @@ export default async function UpdateRequestsPage() {
                   </td>
                   <td style={{ fontWeight: 600 }}>{r.gyms?.name ?? "—"}</td>
                   <td style={{ fontSize: "0.8125rem" }}>
-                    <div>{r.name}</div>
+                    <div>{r.requester_name}</div>
                     <a href={`mailto:${r.email}`} style={{ color: "var(--color-link)", fontSize: "0.75rem" }}>
                       {r.email}
                     </a>
@@ -77,9 +77,14 @@ export default async function UpdateRequestsPage() {
                         内容を見る
                       </summary>
                       <p style={{ marginTop: "0.5rem", color: "var(--color-gray-700)", whiteSpace: "pre-wrap" }}>
-                        {r.content}
+                        {r.message}
                       </p>
                     </details>
+                    {r.attachment_url && (
+                      <a href={r.attachment_url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--color-link)", fontSize: "0.75rem" }}>
+                        添付ファイル
+                      </a>
+                    )}
                   </td>
                   <td>
                     <RequestStatusSelect

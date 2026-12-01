@@ -16,7 +16,7 @@ export default async function ClaimsPage() {
   const supabase = createAdminClient();
   const { data: claims } = await supabase
     .from("gym_claims")
-    .select("id, status, created_at, gyms(name), name, email, message")
+    .select("id, status, created_at, gyms(name), owner_name, company_name, position, email, phone, message")
     .order("created_at", { ascending: false })
     .limit(50);
 
@@ -58,10 +58,19 @@ export default async function ClaimsPage() {
                   </td>
                   <td style={{ fontWeight: 600 }}>{c.gyms?.name ?? "—"}</td>
                   <td style={{ fontSize: "0.8125rem" }}>
-                    <div>{c.name}</div>
-                    <a href={`mailto:${c.email}`} style={{ color: "var(--color-link)", fontSize: "0.75rem" }}>
+                    <div>
+                      {c.owner_name}
+                      {c.position && <span style={{ color: "var(--color-gray-500)" }}>（{c.position}）</span>}
+                    </div>
+                    {c.company_name && <div style={{ fontSize: "0.75rem", color: "var(--color-gray-600)" }}>{c.company_name}</div>}
+                    <a href={`mailto:${c.email}`} style={{ color: "var(--color-link)", fontSize: "0.75rem", display: "block" }}>
                       {c.email}
                     </a>
+                    {c.phone && (
+                      <a href={`tel:${c.phone}`} style={{ color: "var(--color-link)", fontSize: "0.75rem" }}>
+                        {c.phone}
+                      </a>
+                    )}
                   </td>
                   <td style={{ fontSize: "0.8125rem", maxWidth: "260px" }}>
                     {c.message ? (

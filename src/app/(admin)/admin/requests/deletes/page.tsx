@@ -16,7 +16,7 @@ export default async function DeleteRequestsPage() {
   const supabase = createAdminClient();
   const { data: requests } = await supabase
     .from("gym_delete_requests")
-    .select("id, status, created_at, gyms(name), name, email, reason")
+    .select("id, status, created_at, gyms(name), requester_name, email, reason")
     .order("created_at", { ascending: false })
     .limit(50);
 
@@ -58,7 +58,7 @@ export default async function DeleteRequestsPage() {
                   </td>
                   <td style={{ fontWeight: 600 }}>{r.gyms?.name ?? "—"}</td>
                   <td style={{ fontSize: "0.8125rem" }}>
-                    <div>{r.name}</div>
+                    <div>{r.requester_name}</div>
                     <a href={`mailto:${r.email}`} style={{ color: "var(--color-link)", fontSize: "0.75rem" }}>
                       {r.email}
                     </a>
