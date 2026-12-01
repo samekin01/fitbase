@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { withoutSiteName } from "@/lib/seo";
 import { WEBSITE_ID, formatJaDate, isoDate } from "@/lib/site";
-import { getCityStats, areaMetaDescription } from "@/lib/area-stats";
+import { getCityStats, areaMetaDescription, AREA_MIN_GYMS } from "@/lib/area-stats";
 import { AreaSummary, areaFaqLd } from "@/components/area/AreaSummary";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { GymListItem } from "@/components/gym/GymListItem";
@@ -39,10 +39,13 @@ export async function generateMetadata({
     .single();
   if (!city || (city.prefectures as any)?.slug !== prefSlug) return {};
   const title = withoutSiteName(city.seo_title) ?? `${city.name}のパーソナルジム一覧`;
-  const description = areaMetaDescription(city.name, await getCityStats(city.id, city.name, prefSlug, citySlug), city.meta_description);
+  const stats = await getCityStats(city.id, city.name, prefSlug, citySlug);
+  const description = areaMetaDescription(city.name, stats, city.meta_description);
   return {
     title,
     description,
+    // 掲載が少ないページは検索結果に出さない（AREA_MIN_GYMS 件以上になれば自動で戻る）
+    ...(stats.total < AREA_MIN_GYMS ? { robots: { index: false, follow: true } } : {}),
     alternates: { canonical: `/${prefSlug}/${citySlug}/` },
     openGraph: {
       title,

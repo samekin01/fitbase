@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchAllRows } from "@/lib/supabase/paginate";
-import { wardsOf } from "@/lib/wards";
+import { wardOf, wardsOf } from "@/lib/wards";
+import { AREA_MIN_GYMS } from "@/lib/area-stats";
 import { getStationPages } from "@/lib/station-pages";
 
 export const revalidate = 3600;
@@ -12,11 +13,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // gyms は1,000件を超えるため、PostgREST の1レスポンス上限（1,000件）を超えて全件取得する
   const [gyms, { data: prefs }, { data: cities }, { data: articles }, { data: features }, { data: rankings }] = await Promise.all([
-    fetchAllRows<{ slug: string; updated_at: string | null }>((from, to) =>
-      supabase.from("gyms").select("slug, updated_at").eq("status", "published").order("id").range(from, to),
+    fetchAllRows<{ slug: string; updated_at: string | null; city_id: string | null; address: string | null }>((from, to) =>
+      supabase.from("gyms").select("slug, updated_at, city_id, address").eq("status", "published").order("id").range(from, to),
     ),
     supabase.from("prefectures").select("slug, updated_at"),
-    supabase.from("cities").select("slug, updated_at, prefectures(slug)"),
+    supabase.from("cities").select("id, name, slug, updated_at, prefectures(slug)"),
     supabase.from("articles").select("slug, updated_at").eq("status", "published"),
     supabase.from("features").select("slug, updated_at").eq("status", "published"),
     supabase.from("rankings").select("slug, updated_at").eq("status", "published"),
@@ -36,8 +37,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  const cityEntries: MetadataRoute.Sitemap = (cities ?? [])
-    .filter((c: any) => (c.prefectures as any)?.slug)
+  // 掲載ジムが AREA_MIN_GYMS 件未満の市区町村・区ページは noindex のため載せない（件数が増えれば自動で載る）
+  const gymsByCity = new Map<string, { address: string | null }[]>();
+  for (const g of gyms ?? []) {
+    if (!g.city_id) continue;
+    const list = gymsByCity.get(g.city_id);
+    if (list) list.push(g);
+    else gymsByCity.set(g.city_id, [g]);
+  }
+  const listedCities = (cities ?? []).filter(
+    (c: any) => (c.prefectures as any)?.slug && (gymsByCity.get(c.id)?.length ?? 0) >= AREA_MIN_GYMS,
+  );
+
+  const cityEntries: MetadataRoute.Sitemap = listedCities
     .map((c: any) => ({
       url: `${siteUrl}/${(c.prefectures as any).slug}/${c.slug}/`,
       lastModified: c.updated_at ? new Date(c.updated_at) : new Date(),
@@ -46,16 +58,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
 
   // 政令市の区別ページ（/aichi/nagoya/naka/ など）
-  const wardEntries: MetadataRoute.Sitemap = (cities ?? [])
-    .filter((c: any) => (c.prefectures as any)?.slug)
-    .flatMap((c: any) =>
-      wardsOf(c.slug).map((w) => ({
+  const wardEntries: MetadataRoute.Sitemap = listedCities.flatMap((c: any) => {
+    const cityGyms = gymsByCity.get(c.id) ?? [];
+    return wardsOf(c.slug)
+      .filter((w) => cityGyms.filter((g) => wardOf(g.address, c.name) === w.name).length >= AREA_MIN_GYMS)
+      .map((w) => ({
         url: `${siteUrl}/${(c.prefectures as any).slug}/${c.slug}/${w.slug}/`,
         lastModified: c.updated_at ? new Date(c.updated_at) : new Date(),
         changeFrequency: "weekly" as const,
         priority: 0.6,
-      })),
-    );
+      }));
+  });
 
   // 駅ページ（周辺にジムが一定数ある駅のみ）
   const stationEntries: MetadataRoute.Sitemap = (await getStationPages()).map((s) => ({

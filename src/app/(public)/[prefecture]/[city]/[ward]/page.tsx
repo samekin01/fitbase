@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { WEBSITE_ID, formatJaDate, isoDate } from "@/lib/site";
-import { getCityStats, getWardStats, areaMetaDescription } from "@/lib/area-stats";
+import { getCityStats, getWardStats, areaMetaDescription, AREA_MIN_GYMS } from "@/lib/area-stats";
 import { AreaSummary, areaFaqLd } from "@/components/area/AreaSummary";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchAllRows } from "@/lib/supabase/paginate";
@@ -51,6 +51,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return {
     title,
     description,
+    ...(d.stats.total < AREA_MIN_GYMS ? { robots: { index: false, follow: true } } : {}),
     alternates: { canonical: path },
     openGraph: { title, description, url: path, type: "website" },
   };

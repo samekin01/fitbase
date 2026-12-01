@@ -12,6 +12,8 @@ import { GYM_LIST_SELECT, toGymSummary, nearestStationInfo } from "@/lib/gym-que
 import { renderMarkdown, stripMarkdownToPlainText } from "@/lib/markdown";
 import { TrainIcon } from "@/components/ui/Icons";
 import { GYM_TYPE_LABEL } from "@/lib/gym-type";
+import { getAreaPriceBenchmarks } from "@/lib/area-stats";
+import { GymPriceComparison } from "@/components/gym/GymPriceComparison";
 
 export const revalidate = 3600;
 
@@ -82,7 +84,7 @@ export default async function GymDetailPage({
       description, recommended_points, target_users, trainer_info, facilities,
       has_nutrition_support, has_private_room, is_female_friendly, supports_contest, is_near_station,
       google_rating, google_review_count, updated_at,
-      gym_type, price_checked_at,
+      gym_type, price_checked_at, price_status, price_per_session_min,
       prefecture_id, city_id, latitude, longitude,
       prefectures:prefectures(name, slug),
       cities:cities(name, slug),
@@ -132,10 +134,12 @@ export default async function GymDetailPage({
       ? supabase.from("gyms").select(GYM_LIST_SELECT).eq("status", "published").eq("prefecture_id", gym.prefecture_id).neq("id", gym.id).limit(4)
       : null;
 
-  const [{ data: relatedGyms }, { data: featureRows }, { data: rankingRows }] = await Promise.all([
+  const [{ data: relatedGyms }, { data: featureRows }, { data: rankingRows }, priceBenchmarks] = await Promise.all([
     relatedAreaFilter ?? Promise.resolve({ data: [] as any[] }),
     supabase.from("feature_gyms").select("features(title, slug, status)").eq("gym_id", gym.id),
     supabase.from("ranking_gyms").select("rank, rankings(title, slug, status)").eq("gym_id", gym.id),
+    // 料金相場との比較はパーソナルジムだけ（相場がパーソナルジムの料金から算出されているため）
+    gym.gym_type === "personal" ? getAreaPriceBenchmarks() : Promise.resolve(null),
   ]);
 
   const linkedFeatures = (featureRows ?? [])
@@ -467,6 +471,33 @@ export default async function GymDetailPage({
                 </p>
               )}
             </section>
+          )}
+
+          {/* 料金相場との比較 */}
+          {priceBenchmarks && (
+            <GymPriceComparison
+              gymName={gym.name}
+              prices={
+                gym.price_status === "extracted"
+                  ? {
+                      monthly_fee_min: gym.monthly_fee_min,
+                      total_price_min: gym.total_price_min,
+                      price_per_session_min: gym.price_per_session_min,
+                      trial_fee: gym.has_trial ? gym.trial_fee : null,
+                    }
+                  : null
+              }
+              city={
+                city && pref && gym.city_id && priceBenchmarks.cities[gym.city_id]
+                  ? { name: city.name, href: `/${pref.slug}/${city.slug}/`, items: priceBenchmarks.cities[gym.city_id] }
+                  : null
+              }
+              prefecture={
+                pref && gym.prefecture_id && priceBenchmarks.prefectures[gym.prefecture_id]
+                  ? { name: pref.name, href: `/${pref.slug}/`, items: priceBenchmarks.prefectures[gym.prefecture_id] }
+                  : null
+              }
+            />
           )}
 
           {/* 基本情報 */}

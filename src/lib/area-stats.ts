@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchAllRows } from "@/lib/supabase/paginate";
 import { wardOf, wardsOf } from "@/lib/wards";
@@ -21,6 +22,9 @@ export const FEATURES: { key: FeatureKey; label: string; param: string }[] = [
 ];
 
 export const PRICE_MIN_N = 10;
+
+/** 掲載ジムがこの件数未満の市区町村・区ページは noindex にし、サイトマップから外す（件数が増えれば自動で戻る） */
+export const AREA_MIN_GYMS = 3;
 
 export type PriceKey = "monthly_fee_min" | "total_price_min" | "price_per_session_min" | "trial_fee";
 
@@ -193,6 +197,41 @@ export function areaMetaDescription(areaName: string, s: AreaStats, cmsDescripti
   const text = [statsDescription(areaName, s), cmsDescription ?? ""].join("").trim();
   return text.length > 160 ? `${text.slice(0, 159)}…` : text;
 }
+
+// ---------------------------------------------------------------
+// ジム詳細の「エリアの料金相場との比較」用。市区町村別・県別の相場を1時間ごとにまとめて計算する
+// ---------------------------------------------------------------
+export type AreaPriceBenchmarks = {
+  cities: Record<string, PriceStat[]>;
+  prefectures: Record<string, PriceStat[]>;
+};
+
+async function computeAreaPriceBenchmarks(): Promise<AreaPriceBenchmarks> {
+  const supabase = createAdminClient();
+  type BenchRow = PriceRow & { city_id: string | null; prefecture_id: string | null };
+  const rows = await fetchAllRows<BenchRow>((from, to) =>
+    supabase
+      .from("gyms")
+      .select("monthly_fee_min, total_price_min, price_per_session_min, trial_fee, gym_type, price_status, city_id, prefecture_id")
+      .eq("status", "published")
+      .order("id")
+      .range(from, to) as any,
+  );
+  const group = (key: "city_id" | "prefecture_id") => {
+    const m = new Map<string, BenchRow[]>();
+    for (const r of rows) {
+      const id = r[key];
+      if (!id) continue;
+      const list = m.get(id);
+      if (list) list.push(r);
+      else m.set(id, [r]);
+    }
+    return Object.fromEntries([...m].map(([id, rs]) => [id, priceStats(rs).items]).filter(([, items]) => items.length > 0));
+  };
+  return { cities: group("city_id"), prefectures: group("prefecture_id") };
+}
+
+export const getAreaPriceBenchmarks = unstable_cache(computeAreaPriceBenchmarks, ["area-price-benchmarks-v1"], { revalidate: 3600 });
 
 // ---------------------------------------------------------------
 // 東海4県の料金相場レポート（/price/）
