@@ -450,23 +450,7 @@ export default async function GymDetailPage({
                         <td style={{ whiteSpace: "nowrap", color: "var(--color-gray-600)" }}>
                           {PLAN_TYPE_LABEL[plan.plan_type] ?? "—"}
                         </td>
-                        <td style={{ fontWeight: 600 }}>
-                          {plan.name}
-                          {plan.note && plan.note !== "税込・税抜の表記なし" && (
-                            <span
-                              style={{
-                                display: "block",
-                                marginTop: "0.25rem",
-                                fontWeight: 400,
-                                fontSize: "0.75rem",
-                                lineHeight: 1.6,
-                                color: "var(--color-gray-600)",
-                              }}
-                            >
-                              {plan.note}
-                            </span>
-                          )}
-                        </td>
+                        <td style={{ fontWeight: 600 }}>{plan.name}</td>
                         <td>
                           {[
                             plan.sessions != null ? `${plan.sessions}回` : null,
@@ -490,6 +474,13 @@ export default async function GymDetailPage({
                   </tbody>
                 </table>
               </div>
+              {plans
+                .filter((p: any) => p.note && p.note !== "税込・税抜の表記なし")
+                .map((p: any) => (
+                  <p key={p.id} style={{ fontSize: "0.8125rem", color: "var(--color-gray-700)", marginTop: "0.5rem", lineHeight: 1.7 }}>
+                    {p.note}
+                  </p>
+                ))}
               <p style={{ fontSize: "0.75rem", color: "var(--color-gray-500)", marginTop: "0.5rem", lineHeight: 1.7 }}>
                 {gym.price_checked_at && <>{formatJaDate(gym.price_checked_at)}時点で公式サイトに掲載されている料金です。</>}
                 税抜表記の料金は税込に換算しています。※は公式サイトに税込・税抜の表記がない料金です。
