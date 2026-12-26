@@ -450,7 +450,23 @@ export default async function GymDetailPage({
                         <td style={{ whiteSpace: "nowrap", color: "var(--color-gray-600)" }}>
                           {PLAN_TYPE_LABEL[plan.plan_type] ?? "—"}
                         </td>
-                        <td style={{ fontWeight: 600 }}>{plan.name}</td>
+                        <td style={{ fontWeight: 600 }}>
+                          {plan.name}
+                          {plan.note && plan.note !== "税込・税抜の表記なし" && (
+                            <span
+                              style={{
+                                display: "block",
+                                marginTop: "0.25rem",
+                                fontWeight: 400,
+                                fontSize: "0.75rem",
+                                lineHeight: 1.6,
+                                color: "var(--color-gray-600)",
+                              }}
+                            >
+                              {plan.note}
+                            </span>
+                          )}
+                        </td>
                         <td>
                           {[
                             plan.sessions != null ? `${plan.sessions}回` : null,
